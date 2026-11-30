@@ -4,204 +4,245 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bastogne 1944–45 — Strategic Front-Line &amp; Force Movement Animation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
+    :root {
+      --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #050608;
+      background-color: #040508;
       color: #f4f4f5;
+      font-family: var(--font-sans);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Hide scrollbar on phase row */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom refined timeline slider */
     input[type="range"].timeline-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.14);
+      height: 3px;
+      background: linear-gradient(to right, rgba(255,255,255,0.85) var(--progress, 0%), rgba(255,255,255,0.12) var(--progress, 0%));
       border-radius: 999px;
       outline: none;
       cursor: pointer;
+      transition: height 0.15s ease;
+    }
+    input[type="range"].timeline-slider:hover {
+      height: 5px;
     }
     input[type="range"].timeline-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px solid #050608;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+      border: 2px solid #06080d;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 0 12px rgba(96, 176, 255, 0.55);
       cursor: pointer;
-      transition: transform 0.12s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     input[type="range"].timeline-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
+      transform: scale(1.22);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.35), 0 0 16px rgba(96, 176, 255, 0.8);
     }
     input[type="range"].timeline-slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px solid #050608;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+      border: 2px solid #06080d;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 0 12px rgba(96, 176, 255, 0.55);
       cursor: pointer;
+    }
+    .glass-panel {
+      background: rgba(8, 10, 15, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
   </style>
 </head>
-<body class="bg-[#050608] text-zinc-100 min-h-screen flex flex-col select-none">
+<body class="bg-[#040508] text-zinc-100 h-screen h-[100dvh] flex flex-col overflow-hidden select-none">
 
   <!-- Top Minimal Header -->
-  <header class="w-full border-b border-white/10 bg-[#050608]/95 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+  <header class="w-full shrink-0 border-b border-white/[0.07] bg-[#06080d]/95 backdrop-blur-md px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)] shrink-0"></div>
-      <div class="min-w-0">
-        <div class="flex items-baseline gap-2.5 flex-wrap">
-          <h1 class="text-sm sm:text-base font-semibold tracking-[0.14em] uppercase text-white">Bastogne</h1>
-          <span class="text-xs tracking-[0.1em] uppercase text-zinc-400 hidden lg:inline">Western Front Strategic Shift · 1944–45</span>
-        </div>
+      <div class="relative flex items-center justify-center w-2.5 h-2.5 shrink-0">
+        <span class="absolute inline-flex h-full w-full rounded-full bg-amber-400/50 animate-ping"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]"></span>
+      </div>
+      <div class="min-w-0 flex items-baseline gap-2.5 flex-wrap">
+        <h1 class="text-sm sm:text-[15px] font-semibold tracking-[0.18em] uppercase text-white">Bastogne</h1>
+        <span class="text-[11px] font-mono tracking-[0.12em] uppercase text-zinc-500 hidden lg:inline">Battle of the Bulge · 1944–45</span>
       </div>
     </div>
 
     <!-- Live Date & Phase -->
     <div class="flex items-center gap-2.5">
-      <span id="phaseBadge" class="text-xs font-medium tracking-wider uppercase px-2.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-zinc-200">
+      <span id="phaseBadge" class="text-[11px] font-mono font-medium tracking-[0.08em] uppercase px-2.5 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-zinc-300">
         Pre-Battle
       </span>
-      <span id="dateDisplay" class="font-mono text-sm sm:text-base font-semibold tracking-wider text-white tabular-nums min-w-[116px] text-right">
+      <span id="dateDisplay" class="font-mono text-sm sm:text-[15px] font-semibold tracking-[0.06em] text-white tabular-nums min-w-[116px] text-right">
         DEC 15, 1944
       </span>
     </div>
 
-    <!-- Minimal Scale & Layer Controls -->
+    <!-- Unified Scale & Layer Controls -->
     <div class="flex items-center gap-1.5 text-xs flex-wrap">
-      <div class="inline-flex rounded-md border border-white/12 bg-white/[0.03] p-0.5">
-        <button id="btnViewEurope" class="px-2.5 py-1 rounded text-xs font-medium transition text-zinc-400 hover:text-white" title="Zoom out to the Western European Front">Europe Front</button>
-        <button id="btnViewFull" class="px-2.5 py-1 rounded text-xs font-medium transition bg-white/15 text-white" title="Ardennes Theater View">Ardennes</button>
-        <button id="btnViewZoom" class="px-2.5 py-1 rounded text-xs font-medium transition text-zinc-400 hover:text-white" title="Close-up on Bastogne 7-Road Hub">Bastogne</button>
+      <div class="inline-flex rounded-lg border border-white/[0.09] bg-white/[0.025] p-0.5">
+        <button id="btnViewEurope" class="px-2.5 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white" title="Zoom out to the Western European Front">Europe</button>
+        <button id="btnViewFull" class="px-2.5 py-1 rounded-md text-xs font-medium transition bg-white/[0.12] text-white shadow-sm" title="Ardennes Theater View">Ardennes</button>
+        <button id="btnViewZoom" class="px-2.5 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white" title="Close-up on Bastogne 7-Road Hub">Bastogne</button>
       </div>
-      <button id="btnToggleUnits" class="px-2.5 py-1 rounded-md border border-sky-400/40 bg-sky-400/10 text-sky-300 text-xs font-medium transition hover:bg-sky-400/20" title="Toggle Tanks, Troops &amp; Planes">
+      <div class="hidden sm:block w-px h-4 bg-white/10 mx-0.5"></div>
+      <button id="btnToggleUnits" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]" title="Toggle Tanks, Troops &amp; Planes">
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.85)]"></span>
         Forces
       </button>
-      <button id="btnToggleRoads" class="px-2.5 py-1 rounded-md border border-amber-400/40 bg-amber-400/10 text-amber-300 text-xs font-medium transition hover:bg-amber-400/20" title="Toggle 7 Strategic Roads">
+      <button id="btnToggleRoads" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]" title="Toggle 7 Strategic Roads">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.85)]"></span>
         7 Roads
       </button>
-      <button id="btnToggleRef" class="hidden sm:inline-flex px-2.5 py-1 rounded-md border border-white/15 bg-white/5 text-zinc-300 text-xs font-medium transition hover:bg-white/10" title="Toggle Dec 15 Pre-Battle Front Line">
-        Dec 15 Line
+      <button id="btnToggleSat" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]" title="Toggle Satellite Imagery">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]"></span>
+        Satellite
+      </button>
+      <button id="btnToggleRef" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.10] bg-white/[0.04] text-zinc-300 text-xs font-medium transition hover:bg-white/[0.09]" title="Toggle Dec 15 Pre-Battle Front Line">
+        <span class="w-2.5 border-t border-dashed border-zinc-400"></span>
+        Dec 15
       </button>
     </div>
   </header>
 
-  <!-- Force Magnitude, Weather & Power Shift Strip -->
-  <div class="w-full border-b border-white/[0.07] bg-[#08090d] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 z-20">
+  <!-- Slim Telemetry & Power Balance Strip -->
+  <div class="w-full shrink-0 border-b border-white/[0.06] bg-[#080a10]/90 px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-3 z-20">
     <!-- Live Force Magnitude & Momentum Balance -->
-    <div class="flex items-center gap-3 flex-1 min-w-[260px]">
+    <div class="flex items-center gap-2.5 flex-1 min-w-[240px] max-w-xl">
       <div class="flex items-center gap-1.5 shrink-0">
-        <span class="w-2 h-2 rounded-full bg-[#4da3ff]"></span>
-        <span class="text-xs uppercase tracking-wider text-zinc-400 hidden sm:inline">Allied</span>
-        <span id="alliedTroops" class="font-mono text-xs font-semibold text-[#6eb5ff] tabular-nums">83k</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#4da3ff] shadow-[0_0_6px_rgba(77,163,255,0.8)]"></span>
+        <span class="text-[11px] uppercase tracking-wider text-zinc-500 hidden sm:inline">Allied</span>
+        <span id="alliedTroops" class="font-mono text-xs font-semibold text-[#7cc0ff] tabular-nums">83k</span>
       </div>
 
-      <div class="relative flex-1 h-2 rounded-full bg-white/10 overflow-hidden" title="Operational Power &amp; Troop Balance">
-        <div id="alliedBar" class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#2563eb] to-[#4da3ff] transition-all duration-150" style="width: 30%;"></div>
-        <div id="axisBar" class="absolute right-0 top-0 bottom-0 bg-gradient-to-l from-[#dc2626] to-[#ff453a] transition-all duration-150" style="width: 70%;"></div>
-        <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/35"></div>
+      <div class="relative flex-1 h-1.5 rounded-full bg-white/[0.08] overflow-hidden" title="Operational Power &amp; Troop Balance">
+        <div id="alliedBar" class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#1d4ed8] via-[#3b82f6] to-[#60b0ff] transition-all duration-200" style="width: 30%;"></div>
+        <div id="axisBar" class="absolute right-0 top-0 bottom-0 bg-gradient-to-l from-[#b91c1c] via-[#ef4444] to-[#ff5e54] transition-all duration-200" style="width: 70%;"></div>
+        <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/40"></div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="axisTroops" class="font-mono text-xs font-semibold text-[#ff6961] tabular-nums text-right">250k</span>
-        <span class="text-xs uppercase tracking-wider text-zinc-400 hidden sm:inline">German</span>
-        <span class="w-2 h-2 rounded-full bg-[#ff453a]"></span>
+        <span id="axisTroops" class="font-mono text-xs font-semibold text-[#ff746c] tabular-nums text-right">250k</span>
+        <span class="text-[11px] uppercase tracking-wider text-zinc-500 hidden sm:inline">German</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#ff453a] shadow-[0_0_6px_rgba(255,69,58,0.8)]"></span>
       </div>
     </div>
 
-    <!-- Clear Air / Fuel / Hub Readout -->
-    <div class="flex items-center gap-3 sm:gap-4 text-xs flex-wrap">
+    <!-- Air / Hub / Bulge Telemetry -->
+    <div class="flex items-center gap-3 sm:gap-4 text-[11px] flex-wrap">
       <div class="flex items-center gap-1.5">
-        <span class="text-zinc-500 uppercase tracking-wider">Air:</span>
-        <span id="airStatus" class="font-mono font-medium text-zinc-400">STANDBY</span>
+        <span class="text-zinc-500 uppercase tracking-wider">Air</span>
+        <span id="airStatus" class="font-mono font-medium text-zinc-300">STANDBY</span>
       </div>
+      <span class="text-white/10">·</span>
       <div class="flex items-center gap-1.5">
-        <span class="text-zinc-500 uppercase tracking-wider">Hub:</span>
+        <span class="text-zinc-500 uppercase tracking-wider">Hub</span>
         <span id="hubStatus" class="font-mono font-medium text-amber-300">ALLIED</span>
       </div>
+      <span class="hidden md:inline text-white/10">·</span>
       <div class="hidden md:flex items-center gap-1.5">
-        <span class="text-zinc-500 uppercase tracking-wider">Bulge:</span>
-        <span id="bulgeDepth" class="font-mono font-medium text-zinc-200 tabular-nums w-12">0 km</span>
+        <span class="text-zinc-500 uppercase tracking-wider">Bulge</span>
+        <span id="bulgeDepth" class="font-mono font-medium text-zinc-200 tabular-nums w-11">0 km</span>
       </div>
     </div>
   </div>
 
   <!-- Main Map Canvas Area -->
-  <main class="relative flex-1 w-full min-h-[430px] sm:min-h-[530px] bg-[#050608] overflow-hidden">
-    <canvas id="mapCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+  <main class="relative flex-1 w-full min-h-0 bg-[#040508] overflow-hidden">
+    <canvas id="mapCanvas" class="absolute inset-0 block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
 
-    <!-- Minimalist Legend with Force Icons (Top-Right of Canvas) -->
-    <div class="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-5 flex flex-col gap-1.5 text-xs bg-[#050608]/82 backdrop-blur-sm border border-white/10 rounded-lg px-3 py-2">
-      <div class="flex items-center gap-2">
+    <!-- Minimalist Glass Legend (Top-Right of Canvas) -->
+    <div class="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-5 flex flex-col gap-1.5 text-[11px] glass-panel rounded-xl px-3.5 py-2.5">
+      <div class="flex items-center gap-2.5">
         <svg class="w-4 h-3 text-[#60b0ff] shrink-0" viewBox="0 0 20 12" fill="currentColor">
           <rect x="2" y="2" width="11" height="8" rx="1.5"></rect>
           <rect x="11" y="5" width="7" height="2" rx="0.5"></rect>
         </svg>
-        <span class="text-zinc-300">Allied Armor &amp; Troops</span>
+        <span class="text-zinc-300">Allied Forces</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <svg class="w-4 h-3 text-[#ff544a] shrink-0" viewBox="0 0 20 12" fill="currentColor">
           <rect x="7" y="2" width="11" height="8" rx="1.5"></rect>
           <rect x="2" y="5" width="7" height="2" rx="0.5"></rect>
         </svg>
-        <span class="text-zinc-300">German Panzers &amp; Troops</span>
+        <span class="text-zinc-300">German Forces</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <svg class="w-4 h-3.5 text-[#bae6fd] shrink-0" viewBox="0 0 20 16" fill="currentColor">
           <path d="M18 8L11 6.5L7 1.5H5L7.5 6.8L3.2 7.2L1.8 5.2H0.8L1.8 8L0.8 10.8H1.8L3.2 8.8L7.5 9.2L5 14.5H7L11 9.5L18 8Z"></path>
         </svg>
-        <span class="text-zinc-300">Allied Air &amp; C-47 Drops</span>
+        <span class="text-zinc-300">Allied Air &amp; Drops</span>
       </div>
-      <div class="flex items-center gap-2">
-        <span class="w-4 h-0.5 bg-amber-400 shrink-0"></span>
-        <span class="text-zinc-300">Bastogne 7-Road Hub</span>
+      <div class="h-px bg-white/[0.07] my-0.5"></div>
+      <div class="flex items-center gap-2.5">
+        <span class="w-4 h-0.5 bg-amber-400 rounded-full shadow-[0_0_6px_rgba(251,191,36,0.7)] shrink-0"></span>
+        <span class="text-zinc-300">7-Road Hub</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <span class="w-4 border-t border-dashed border-zinc-500 shrink-0"></span>
-        <span class="text-zinc-400">Dec 15 Original Front</span>
+        <span class="text-zinc-400">Dec 15 Front</span>
       </div>
     </div>
 
-    <!-- Weather / Fog Indicator Pill (Top-Left of Canvas during Fog or Clear Air Surge) -->
-    <div id="skyBanner" class="pointer-events-none hidden absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-lg border px-3 py-1.5 text-xs font-mono backdrop-blur-sm transition-all">
+    <!-- Weather / Fog Indicator Pill (Top-Left of Canvas) -->
+    <div id="skyBanner" class="pointer-events-none hidden absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-full border px-3.5 py-1.5 text-[11px] font-mono tracking-wide backdrop-blur-md shadow-lg transition-all">
     </div>
 
     <!-- Subtle Zoom/Pan Controls (Bottom-Right) -->
     <div class="absolute bottom-24 sm:bottom-5 right-3 sm:right-5 flex flex-col items-end gap-1.5 z-20">
-      <div class="flex items-center gap-1 bg-[#050608]/80 backdrop-blur-sm border border-white/10 rounded-md p-0.5">
-        <button id="btnZoomOut" class="w-7 h-7 rounded text-sm font-mono text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Zoom Out (−)">−</button>
-        <button id="btnZoomIn" class="w-7 h-7 rounded text-sm font-mono text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Zoom In (+)">+</button>
+      <div class="flex flex-col sm:flex-row items-center gap-0.5 glass-panel rounded-lg p-0.5">
+        <button id="btnZoomOut" class="w-7 h-7 rounded-md text-sm font-mono text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Zoom Out (−)">−</button>
+        <button id="btnZoomIn" class="w-7 h-7 rounded-md text-sm font-mono text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Zoom In (+)">+</button>
       </div>
-      <span class="pointer-events-none hidden sm:inline text-[11px] font-mono text-zinc-500">Scroll to zoom · Drag to pan</span>
+      <span class="pointer-events-none hidden sm:inline text-[11px] font-mono text-zinc-500/90 drop-shadow">Scroll · Drag</span>
     </div>
 
     <!-- Hover Tooltip -->
-    <div id="mapTooltip" class="pointer-events-none hidden absolute z-30 max-w-[235px] rounded-lg border border-white/15 bg-[#090b10]/95 backdrop-blur-md px-3 py-2 shadow-2xl">
+    <div id="mapTooltip" class="pointer-events-none hidden absolute z-30 max-w-[240px] rounded-xl glass-panel px-3.5 py-2.5">
       <div id="ttTitle" class="text-xs font-semibold uppercase tracking-wider text-white"></div>
-      <div id="ttRole" class="text-xs text-amber-300/90 font-mono mt-0.5"></div>
-      <p id="ttDesc" class="text-xs text-zinc-300 mt-1 leading-relaxed"></p>
+      <div id="ttRole" class="text-[11px] text-amber-300/90 font-mono mt-0.5"></div>
+      <p id="ttDesc" class="text-xs text-zinc-300 mt-1.5 leading-relaxed"></p>
     </div>
 
     <!-- Clean Narrative Event Caption Overlay (Bottom Center of Map) -->
-    <div class="pointer-events-none absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-2xl z-20">
-      <div class="bg-[#050608]/88 backdrop-blur-md border border-white/12 rounded-xl px-4 py-2.5 shadow-2xl">
-        <div class="flex items-center justify-between gap-2 mb-0.5">
-          <h2 id="eventTitle" class="text-xs sm:text-sm font-semibold tracking-wide text-white uppercase">
+    <div class="pointer-events-none absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-[660px] z-20">
+      <div class="glass-panel rounded-2xl px-4 sm:px-5 py-3 relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+        <div class="flex items-center justify-between gap-3 mb-1">
+          <h2 id="eventTitle" class="text-xs sm:text-[13px] font-semibold tracking-[0.06em] text-white uppercase">
             The Strategic Crossroads
           </h2>
-          <span id="eventShiftTag" class="text-xs font-mono text-amber-300 shrink-0">
+          <span id="eventShiftTag" class="text-[11px] font-mono tracking-wide text-amber-300/95 shrink-0">
             WHY BASTOGNE MATTERED
           </span>
         </div>
-        <p id="eventDesc" class="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
+        <p id="eventDesc" class="text-xs sm:text-[13px] text-zinc-300/95 leading-relaxed">
           Seven major Ardennes highways converge at Bastogne. To reach the Meuse River and split the Allies at Antwerp, Germany's panzers had to seize this hub.
         </p>
       </div>
@@ -209,10 +250,10 @@
   </main>
 
   <!-- Bottom Timeline & Playback Controls -->
-  <footer class="w-full border-t border-white/10 bg-[#07080b] px-4 sm:px-6 py-3 z-20">
-    <div class="max-w-6xl mx-auto flex flex-col gap-2.5">
+  <footer class="w-full shrink-0 border-t border-white/[0.07] bg-[#06080d]/95 backdrop-blur-md px-4 sm:px-6 py-2.5 z-20">
+    <div class="max-w-6xl mx-auto flex flex-col gap-2">
       <!-- Phase Quick-Jump Row -->
-      <div id="phaseButtons" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+      <div id="phaseButtons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <!-- Populated by JS -->
       </div>
 
@@ -220,7 +261,7 @@
       <div class="flex items-center gap-3">
         <!-- Play / Pause / Step -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnPlayPause" class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:bg-zinc-200 transition" title="Play / Pause (Space)">
+          <button id="btnPlayPause" class="w-8 h-8 rounded-full bg-white text-[#050608] flex items-center justify-center hover:bg-zinc-200 active:scale-95 transition shadow-[0_0_16px_rgba(255,255,255,0.22)]" title="Play / Pause (Space)">
             <svg id="iconPause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
               <rect x="6" y="4" width="4" height="16" rx="1"></rect>
               <rect x="14" y="4" width="4" height="16" rx="1"></rect>
@@ -229,12 +270,12 @@
               <polygon points="6,4 20,12 6,20"></polygon>
             </svg>
           </button>
-          <button id="btnPrev" class="w-7 h-7 rounded-md border border-white/12 bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Previous Phase (←)">
+          <button id="btnPrev" class="w-7 h-7 rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.09] flex items-center justify-center transition" title="Previous Phase (←)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
-          <button id="btnNext" class="w-7 h-7 rounded-md border border-white/12 bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Next Phase (→)">
+          <button id="btnNext" class="w-7 h-7 rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.09] flex items-center justify-center transition" title="Next Phase (→)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
@@ -243,20 +284,23 @@
 
         <!-- Scrubber -->
         <div class="flex-1 flex items-center gap-2.5 min-w-0">
-          <span class="font-mono text-xs text-zinc-500 hidden sm:inline shrink-0">DEC 15</span>
+          <span class="font-mono text-[11px] text-zinc-500 hidden sm:inline shrink-0">DEC 15</span>
           <input id="timeSlider" type="range" min="0" max="44" step="0.05" value="0" class="timeline-slider" />
-          <span class="font-mono text-xs text-zinc-500 hidden sm:inline shrink-0">JAN 28</span>
+          <span class="font-mono text-[11px] text-zinc-500 hidden sm:inline shrink-0">JAN 28</span>
         </div>
 
         <!-- Speed & Replay -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnSpeed" class="px-2 py-1 rounded-md border border-white/12 bg-white/[0.04] font-mono text-xs text-zinc-300 hover:text-white hover:bg-white/10 transition tabular-nums min-w-[42px]" title="Cycle Playback Speed">
+          <button id="btnSpeed" class="px-2.5 py-1 rounded-lg border border-white/[0.09] bg-white/[0.03] font-mono text-xs text-zinc-300 hover:text-white hover:bg-white/[0.09] transition tabular-nums min-w-[42px]" title="Cycle Playback Speed">
             1×
           </button>
-          <button id="btnReplay" class="px-2 py-1 rounded-md border border-white/12 bg-white/[0.04] text-xs text-zinc-300 hover:text-white hover:bg-white/10 transition" title="Restart Animation">
+          <button id="btnReplay" class="px-2.5 py-1 rounded-lg border border-white/[0.09] bg-white/[0.03] text-xs text-zinc-300 hover:text-white hover:bg-white/[0.09] transition" title="Restart Animation">
             ↺
           </button>
         </div>
+      </div>
+      <div id="satAttribution" class="text-[11px] text-zinc-500/80 leading-tight">
+        Satellite imagery: <a href="https://s2maps.eu" target="_blank" rel="noopener" class="underline decoration-zinc-600 hover:text-zinc-300">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. Modern imagery shown for terrain context.
       </div>
     </div>
   </footer>
@@ -696,6 +740,8 @@
         btnToggleUnits: document.getElementById('btnToggleUnits'),
         btnToggleRoads: document.getElementById('btnToggleRoads'),
         btnToggleRef: document.getElementById('btnToggleRef'),
+        btnToggleSat: document.getElementById('btnToggleSat'),
+        satAttribution: document.getElementById('satAttribution'),
         phaseButtons: document.getElementById('phaseButtons'),
         tooltip: document.getElementById('mapTooltip'),
         ttTitle: document.getElementById('ttTitle'),
@@ -717,6 +763,7 @@
         showUnits: true,
         showRoads: true,
         showDec15Ref: true,
+        showSat: true,
         viewPreset: 'full',
         camLon: VIEW_PRESETS.full.lon,
         camLat: VIEW_PRESETS.full.lat,
@@ -993,9 +1040,86 @@
       // =========================================================================
       // 8. RENDERING LAYERS
       // =========================================================================
+      // ---- Satellite tiles (EOX Sentinel-2 cloudless, Web Mercator XYZ) ----
+      const SAT_URL = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/${z}/${y}/${x}.jpg`;
+      const tileCache = new Map();
+      function getTile(z, x, y) {
+        const key = z + '/' + x + '/' + y;
+        let t = tileCache.get(key);
+        if (!t) {
+          const img = new Image();
+          t = { img, ok: false, failed: false };
+          img.onload = () => { t.ok = true; };
+          img.onerror = () => { t.failed = true; };
+          img.src = SAT_URL(z, x, y);
+          tileCache.set(key, t);
+          if (tileCache.size > 600) {
+            const firstKey = tileCache.keys().next().value;
+            tileCache.delete(firstKey);
+          }
+        }
+        return t;
+      }
+      function lonToTileX(lon, n) { return (lon + 180) / 360 * n; }
+      function latToTileY(lat, n) {
+        const r = lat * Math.PI / 180;
+        return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+      }
+      function tileYToLat(y, n) { return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI; }
+      function tileXToLon(x, n) { return x / n * 360 - 180; }
+
+      function drawSatelliteTiles() {
+        const scale = getCurrentScale();
+        const padTop = 36, padBottom = 86;
+        const availH = Math.max(180, state.height - padTop - padBottom);
+        const cx = state.width * 0.5;
+        const cy = padTop + availH * 0.48;
+        const z = clamp(Math.round(Math.log2(COS_LAT * scale * state.dpr * 360 / 256)), 3, 13);
+        const n = Math.pow(2, z);
+        const lonW = state.camLon + (0 - cx) / (COS_LAT * scale);
+        const lonE = state.camLon + (state.width - cx) / (COS_LAT * scale);
+        const latN = clamp(state.camLat - (0 - cy) / scale, -84, 84);
+        const latS = clamp(state.camLat - (state.height - cy) / scale, -84, 84);
+        const x0 = Math.floor(lonToTileX(lonW, n)), x1 = Math.floor(lonToTileX(lonE, n));
+        const y0 = Math.floor(latToTileY(latN, n)), y1 = Math.floor(latToTileY(latS, n));
+        if ((x1 - x0 + 1) * (y1 - y0 + 1) > 400) return;
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        for (let ty = y0; ty <= y1; ty++) {
+          for (let tx = x0; tx <= x1; tx++) {
+            if (tx < 0 || ty < 0 || tx >= n || ty >= n) continue;
+            const [px0, py0] = project(tileXToLon(tx, n), tileYToLat(ty, n));
+            const [px1, py1] = project(tileXToLon(tx + 1, n), tileYToLat(ty + 1, n));
+            const dw = px1 - px0 + 0.6, dh = py1 - py0 + 0.6;
+            const t = getTile(z, tx, ty);
+            if (t.ok) {
+              ctx.drawImage(t.img, px0, py0, dw, dh);
+              continue;
+            }
+            // Fallback: crop from a loaded ancestor tile
+            for (let up = 1; up <= 4 && z - up >= 0; up++) {
+              const f = 1 << up;
+              const ax = Math.floor(tx / f), ay = Math.floor(ty / f);
+              const a = tileCache.get((z - up) + '/' + ax + '/' + ay);
+              if (a && a.ok) {
+                const sw = 256 / f;
+                ctx.drawImage(a.img, (tx - ax * f) * sw, (ty - ay * f) * sw, sw, sw, px0, py0, dw, dh);
+                break;
+              }
+            }
+          }
+        }
+        ctx.restore();
+        // Dark veil keeps the minimal black aesthetic
+        ctx.fillStyle = 'rgba(2, 3, 6, 0.52)';
+        ctx.fillRect(0, 0, state.width, state.height);
+      }
+
       function drawBackgroundGrid() {
         ctx.fillStyle = '#040507';
         ctx.fillRect(0, 0, state.width, state.height);
+        if (state.showSat) drawSatelliteTiles();
 
         const step = state.camZoom < 0.45 ? 1.0 : 0.25;
         ctx.save();
@@ -1024,13 +1148,13 @@
         ctx.save();
         ctx.beginPath();
         tracePolygon(MAINLAND_LAND_POLY);
-        ctx.fillStyle = '#080a0f';
+        ctx.fillStyle = state.showSat ? 'rgba(8, 10, 15, 0.0)' : '#080a0f';
         ctx.fill();
 
         if (state.camZoom < 0.7) {
           ctx.beginPath();
           tracePolygon(UK_LAND_POLY);
-          ctx.fillStyle = '#090d16';
+          ctx.fillStyle = state.showSat ? 'rgba(9, 13, 22, 0.0)' : '#090d16';
           ctx.fill();
           ctx.fillStyle = 'rgba(56, 139, 253, 0.075)';
           ctx.fill();
@@ -1666,9 +1790,13 @@
             ctx.shadowBlur = 0;
             ctx.fill();
 
-            ctx.font = '700 12.5px ui-sans-serif, system-ui, -apple-system, sans-serif';
-            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 12.5px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif';
             ctx.textAlign = 'left';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = 'rgba(4, 6, 10, 0.88)';
+            ctx.strokeText('BASTOGNE', x + 12, y + 4);
+            ctx.fillStyle = '#ffffff';
             ctx.fillText('BASTOGNE', x + 12, y + 4);
           } else if (c.tier === 'euro_goal') {
             const pulse = 1 + Math.sin(state.animClock * 2.6) * 0.15;
@@ -1686,19 +1814,24 @@
             ctx.fill();
 
             ctx.shadowBlur = 0;
-            ctx.font = '700 12px ui-sans-serif, system-ui, -apple-system, sans-serif';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.2;
+            ctx.strokeStyle = 'rgba(4, 6, 10, 0.88)';
+            ctx.font = '700 12px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif';
             ctx.fillStyle = '#ffffff';
             ctx.textAlign = 'right';
+            ctx.strokeText('ANTWERP', x - 11, y - 2);
             ctx.fillText('ANTWERP', x - 11, y - 2);
-            ctx.font = '500 10.5px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = 'rgba(147, 197, 253, 0.78)';
+            ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
+            ctx.fillStyle = 'rgba(147, 197, 253, 0.85)';
+            ctx.strokeText('ALLIED SUPPLY PORT', x - 11, y + 11);
             ctx.fillText('ALLIED SUPPLY PORT', x - 11, y + 11);
           } else {
             const radius = (c.tier === 'euro' || c.tier === 'key' || c.tier === 'major') ? 3.4 : c.tier === 'local' ? 2.8 : 2.5;
             ctx.beginPath();
             ctx.arc(x, y, isHovered ? radius + 2 : radius, 0, Math.PI * 2);
             ctx.fillStyle = isHovered ? '#fbbf24'
-              : (c.tier === 'euro' || c.tier === 'key') ? '#e4e4e7'
+              : (c.tier === 'euro' || c.tier === 'key') ? '#f4f4f5'
               : c.tier === 'event' ? '#ff6961'
               : c.tier === 'local' ? '#93c5fd'
               : '#a1a1aa';
@@ -1707,17 +1840,17 @@
             if (isHovered) {
               ctx.beginPath();
               ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
-              ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
               ctx.lineWidth = 1.2;
               ctx.stroke();
             }
 
             ctx.font = (c.tier === 'euro' || c.tier === 'key' || c.tier === 'major')
-              ? '600 12px ui-sans-serif, system-ui, -apple-system, sans-serif'
-              : '500 11.5px ui-sans-serif, system-ui, -apple-system, sans-serif';
+              ? '600 12px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif'
+              : '500 11.5px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif';
             ctx.fillStyle = isHovered ? '#ffffff'
-              : (c.tier === 'euro' || c.tier === 'key' || c.tier === 'major') ? 'rgba(244, 244, 245, 0.88)'
-              : 'rgba(212, 212, 216, 0.72)';
+              : (c.tier === 'euro' || c.tier === 'key' || c.tier === 'major') ? 'rgba(244, 244, 245, 0.92)'
+              : 'rgba(212, 212, 216, 0.78)';
 
             let ox = 8, oy = 4, align = 'left';
             if (['dinant', 'namur', 'celles', 'sthubert', 'neufchateau', 'sibret', 'brussels', 'paris', 'reims', 'rotterdam', 'metz', 'london'].includes(c.id)) {
@@ -1730,11 +1863,59 @@
               oy = 14; ox = 0; align = 'center';
             }
             ctx.textAlign = align;
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.2;
+            ctx.strokeStyle = 'rgba(4, 6, 10, 0.85)';
+            ctx.strokeText(c.name, x + ox, y + oy);
             ctx.fillText(c.name, x + ox, y + oy);
           }
 
           ctx.restore();
         });
+      }
+
+      function drawVignetteAndScale() {
+        // Subtle editorial edge vignette melting map into dark chrome
+        const cx = state.width * 0.5;
+        const cy = state.height * 0.5;
+        const maxR = Math.hypot(cx, cy);
+        const vig = ctx.createRadialGradient(cx, cy, maxR * 0.45, cx, cy, maxR * 1.05);
+        vig.addColorStop(0, 'rgba(4, 5, 8, 0)');
+        vig.addColorStop(1, 'rgba(4, 5, 8, 0.56)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        // Minimal dynamic cartographic scale bar (bottom-left, desktop/tablet)
+        if (state.width >= 640) {
+          const pxPerKm = getCurrentScale() / 111.32;
+          const niceKms = [5, 10, 20, 25, 50, 100, 200, 400];
+          let km = 25;
+          for (const candidate of niceKms) {
+            if (candidate * pxPerKm >= 54 && candidate * pxPerKm <= 135) {
+              km = candidate;
+              break;
+            }
+          }
+          const barW = Math.max(40, Math.min(140, km * pxPerKm));
+          const sx = 20;
+          const sy = state.height - 20;
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 4);
+          ctx.lineTo(sx, sy);
+          ctx.lineTo(sx + barW, sy);
+          ctx.lineTo(sx + barW, sy - 4);
+          ctx.stroke();
+
+          ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
+          ctx.fillStyle = 'rgba(228, 228, 231, 0.65)';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${km} km`, sx, sy - 8);
+          ctx.restore();
+        }
       }
 
       // =========================================================================
@@ -1748,6 +1929,7 @@
 
         ui.dateDisplay.textContent = formatDateFromT(state.t);
         ui.timeSlider.value = state.t.toFixed(2);
+        ui.timeSlider.style.setProperty('--progress', `${(state.t / 44) * 100}%`);
 
         const aTroops = Math.round(interp.alliedTroops);
         const gTroops = Math.round(interp.axisTroops);
@@ -1763,10 +1945,10 @@
 
         // Clear sky / fog contextual banner in top-left of map
         if (state.t >= 1.5 && state.t < 8.0) {
-          ui.skyBanner.className = 'pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-lg border border-zinc-500/30 bg-zinc-900/80 text-zinc-300 px-3 py-1.5 text-xs font-mono backdrop-blur-sm';
+          ui.skyBanner.className = 'pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-full border border-white/15 bg-[#090c12]/80 text-zinc-200 px-3.5 py-1.5 text-[11px] font-mono tracking-wide backdrop-blur-md shadow-lg';
           ui.skyBanner.textContent = '☁ WINTER FOG · ALLIED PLANES GROUNDED';
         } else if (state.t >= 8.0 && state.t < 13.5) {
-          ui.skyBanner.className = 'pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-lg border border-sky-400/40 bg-sky-950/80 text-sky-200 px-3 py-1.5 text-xs font-mono backdrop-blur-sm';
+          ui.skyBanner.className = 'pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-full border border-sky-400/35 bg-sky-950/75 text-sky-200 px-3.5 py-1.5 text-[11px] font-mono tracking-wide backdrop-blur-md shadow-lg';
           ui.skyBanner.textContent = '✈ SKIES CLEAR · C-47 AIRDROPS & 5,000+ SORTIES';
         } else {
           ui.skyBanner.className = 'pointer-events-none hidden';
@@ -1785,11 +1967,11 @@
 
           phaseBtnEls.forEach((btn, idx) => {
             if (idx === index) {
-              btn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition border border-white/40 bg-white/15 text-white';
+              btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border border-white/25 bg-white/[0.12] text-white shadow-sm';
             } else if (idx < index) {
-              btn.className = 'px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/10';
+              btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition border border-white/[0.07] bg-white/[0.03] text-zinc-300 hover:text-white hover:bg-white/[0.08]';
             } else {
-              btn.className = 'px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition border border-white/8 bg-transparent text-zinc-500 hover:text-zinc-200 hover:bg-white/5';
+              btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition border border-transparent bg-transparent text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.05]';
             }
           });
         }
@@ -1814,6 +1996,7 @@
         drawMovingForces();
         drawSpecialEvents();
         drawCities();
+        drawVignetteAndScale();
       }
 
       let lastTime = performance.now();
@@ -1847,8 +2030,8 @@
       }
 
       function updateViewPresetButtons(activeKey) {
-        const activeCls = 'px-2.5 py-1 rounded text-xs font-medium transition bg-white/15 text-white';
-        const idleCls = 'px-2.5 py-1 rounded text-xs font-medium transition text-zinc-400 hover:text-white';
+        const activeCls = 'px-2.5 py-1 rounded-md text-xs font-medium transition bg-white/[0.12] text-white shadow-sm';
+        const idleCls = 'px-2.5 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white';
         ui.btnViewEurope.className = activeKey === 'europe' ? activeCls : idleCls;
         ui.btnViewFull.className = activeKey === 'full' ? activeCls : idleCls;
         ui.btnViewZoom.className = activeKey === 'zoom' ? activeCls : idleCls;
@@ -1920,26 +2103,37 @@
         syncPresetHighlightFromZoom();
       });
 
+      const pillOn = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]';
+      const pillOff = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.06] bg-transparent text-zinc-500 text-xs font-medium transition hover:text-zinc-300 opacity-65';
+
       ui.btnToggleUnits.addEventListener('click', () => {
         state.showUnits = !state.showUnits;
-        ui.btnToggleUnits.className = state.showUnits
-          ? 'px-2.5 py-1 rounded-md border border-sky-400/40 bg-sky-400/10 text-sky-300 text-xs font-medium transition hover:bg-sky-400/20'
-          : 'px-2.5 py-1 rounded-md border border-white/12 bg-white/[0.03] text-zinc-500 text-xs font-medium transition hover:text-zinc-300';
+        ui.btnToggleUnits.className = state.showUnits ? pillOn : pillOff;
       });
 
       ui.btnToggleRoads.addEventListener('click', () => {
         state.showRoads = !state.showRoads;
-        ui.btnToggleRoads.className = state.showRoads
-          ? 'px-2.5 py-1 rounded-md border border-amber-400/40 bg-amber-400/10 text-amber-300 text-xs font-medium transition hover:bg-amber-400/20'
-          : 'px-2.5 py-1 rounded-md border border-white/12 bg-white/[0.03] text-zinc-500 text-xs font-medium transition hover:text-zinc-300';
+        ui.btnToggleRoads.className = state.showRoads ? pillOn : pillOff;
       });
 
       ui.btnToggleRef.addEventListener('click', () => {
         state.showDec15Ref = !state.showDec15Ref;
         ui.btnToggleRef.className = state.showDec15Ref
-          ? 'hidden sm:inline-flex px-2.5 py-1 rounded-md border border-white/15 bg-white/5 text-zinc-300 text-xs font-medium transition hover:bg-white/10'
-          : 'hidden sm:inline-flex px-2.5 py-1 rounded-md border border-white/10 bg-transparent text-zinc-500 text-xs font-medium transition hover:text-zinc-300';
+          ? 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.10] bg-white/[0.04] text-zinc-300 text-xs font-medium transition hover:bg-white/[0.09]'
+          : 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.05] bg-transparent text-zinc-500 text-xs font-medium transition hover:text-zinc-300 opacity-65';
       });
+
+      function syncSatButton() {
+        ui.btnToggleSat.className = state.showSat ? pillOn : pillOff;
+        if (ui.satAttribution) ui.satAttribution.style.visibility = state.showSat ? 'visible' : 'hidden';
+      }
+      if (ui.btnToggleSat) {
+        ui.btnToggleSat.addEventListener('click', () => {
+          state.showSat = !state.showSat;
+          syncSatButton();
+        });
+        syncSatButton();
+      }
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
@@ -2043,8 +2237,10 @@
       function resize() {
         const parent = canvas.parentElement;
         const rect = parent.getBoundingClientRect();
-        state.width = Math.max(300, rect.width);
-        state.height = Math.max(360, rect.height);
+        state.width = Math.max(240, Math.floor(rect.width));
+        state.height = Math.max(200, Math.floor(rect.height));
+        canvas.style.width = state.width + 'px';
+        canvas.style.height = state.height + 'px';
         state.dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(state.width * state.dpr);
         canvas.height = Math.floor(state.height * state.dpr);

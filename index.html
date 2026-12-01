@@ -305,46 +305,11 @@
       color: var(--ink);
     }
 
-    .fun-fact-btn {
-      border: 1px solid rgba(200, 131, 24, 0.35);
-      background: var(--gold-soft);
-      color: #855208;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, transform 0.15s ease;
-    }
-    .fun-fact-btn:hover { background: rgba(200, 131, 24, 0.22); }
-    .fun-fact-btn.open {
-      background: var(--gold);
-      color: #FFFDF9;
-      border-color: var(--gold);
-    }
-
     .story-desc {
       margin: 0;
       font-size: 13px;
       line-height: 1.45;
       color: #3E372D;
-    }
-
-    .fun-fact-drawer {
-      margin-top: 9px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: rgba(200, 131, 24, 0.10);
-      border: 1px solid rgba(200, 131, 24, 0.22);
-      font-size: 12px;
-      line-height: 1.45;
-      color: #463822;
-    }
-    .fun-fact-drawer strong {
-      color: #825209;
-      font-weight: 700;
     }
 
     /* Timeline & Transport */
@@ -712,12 +677,10 @@
   <section id="storyDock" class="atlas-card" aria-label="Battle timeline and narrative">
     <div class="story-head">
       <h2 id="storyTitle" class="story-title">1 · Crossroads in the Woods</h2>
-      <button id="btnFunFact" class="fun-fact-btn" type="button" aria-expanded="false">✦ Fun Fact</button>
     </div>
     <p id="storyDesc" class="story-desc">
       Seven Ardennes highways meet at Bastogne, making this quiet Belgian town the lock on Germany’s road to Antwerp.
     </p>
-    <div id="funFactDrawer" class="fun-fact-drawer hidden"></div>
 
     <div class="timeline-row">
       <div class="transport">
@@ -1080,56 +1043,48 @@
       ];
 
       // =========================================================================
-      // 4. EIGHT STORY CHAPTERS & FUN FACTS
+      // 4. EIGHT STORY CHAPTERS
       // =========================================================================
       const PHASES = [
         {
           id: 'before', shortLabel: 'Crossroads', startT: 0, endT: 1.5,
           headline: '1 · Crossroads in the Woods',
-          desc: 'Seven Ardennes highways meet at Bastogne, making this quiet Belgian town the lock on Germany’s road to Antwerp.',
-          funFact: 'Hitler codenamed the surprise offensive <em>Wacht am Rhein</em> (“Watch on the Rhine”) specifically so Allied codebreakers would mistake it for a purely defensive plan.'
+          desc: 'Seven Ardennes highways meet at Bastogne, making this quiet Belgian town the lock on Germany’s road to Antwerp.'
         },
         {
           id: 'attack', shortLabel: 'Breakthrough', startT: 1.5, endT: 5.0,
           headline: '2 · Avalanche Under Winter Fog',
-          desc: 'Heavy winter fog grounds Allied aircraft as German panzers smash west, while outnumbered US stands buy hours for the 101st Airborne.',
-          funFact: 'English-speaking German commandos in stolen US jeeps reversed road signs and spread rumors—forcing American MPs to quiz suspicious generals on baseball trivia.'
+          desc: 'Heavy winter fog grounds Allied aircraft as German panzers smash west, while outnumbered US stands buy hours for the 101st Airborne.'
         },
         {
           id: 'siege', shortLabel: 'Siege', startT: 5.0, endT: 8.0,
           headline: '3 · Bastogne Surrounded — “NUTS!”',
-          desc: 'German tanks bypass Bastogne to seal the town off, but the encircled 101st refuses to surrender and chokes enemy supply lines.',
-          funFact: 'When Brig. Gen. McAuliffe replied <strong>“NUTS!”</strong> to the German surrender demand, puzzled German officers asked what it meant; the American messenger translated it as <em>“Go to hell!”</em>'
+          desc: 'German tanks bypass Bastogne to seal the town off, but the encircled 101st refuses to surrender and chokes enemy supply lines.'
         },
         {
           id: 'peak', shortLabel: 'Skies Clear', startT: 8.0, endT: 10.8,
           headline: '4 · Skies Clear & Panzers Run Dry',
-          desc: 'Clear skies unleash Allied air power and C-47 supply drops into Bastogne while German spearheads stall near Celles—four miles from the Meuse.',
-          funFact: 'Patton ordered 250,000 “Weather Prayer” cards printed for clear skies; when the sun broke Dec 23, C-47s dropped color-coded parachutes whose white silk soldiers sewed into snow camo.'
+          desc: 'Clear skies unleash Allied air power and C-47 supply drops into Bastogne while German spearheads stall near Celles—four miles from the Meuse.'
         },
         {
           id: 'relief', shortLabel: 'Relief', startT: 10.8, endT: 14.5,
           headline: '5 · Patton’s Armor Breaks Through',
-          desc: 'Pivoting 90° north from Metz in 48 hours, Patton’s 4th Armored Division punches through Assenois to lift the siege of Bastogne.',
-          funFact: 'The very first tank into Bastogne was M4 Sherman <em>“Cobra King”</em>—its crew chalked <em>“First in Bastogne”</em> across the hull right after breaking through at 4:50 PM on Dec 26.'
+          desc: 'Pivoting 90° north from Metz in 48 hours, Patton’s 4th Armored Division punches through Assenois to lift the siege of Bastogne.'
         },
         {
           id: 'hold', shortLabel: 'Freeze', startT: 14.5, endT: 19.2,
           headline: '6 · Holding the Frozen Corridor',
-          desc: 'Hitler throws his last panzer reserves at Bastogne’s narrow lifeline, but Allied defenders hold firm as the western Bulge collapses.',
-          funFact: 'Temperatures plunged to −18°C (0°F); soldiers had to blast foxholes into the frozen Belgian soil with explosives because standard shovels bounced off the ice.'
+          desc: 'Hitler throws his last panzer reserves at Bastogne’s narrow lifeline, but Allied defenders hold firm as the western Bulge collapses.'
         },
         {
           id: 'pincer', shortLabel: 'Pincer', startT: 19.2, endT: 33.5,
           headline: '7 · Closing the Trap at Houffalize',
-          desc: 'Over 600,000 Allied troops drive inward from north and south, linking up at Houffalize on Jan 16 to sever the Bulge.',
-          funFact: 'The Battle of the Bulge became the largest and bloodiest single battle fought by the US Army in WWII, with more than 600,000 American troops committed.'
+          desc: 'Over 600,000 Allied troops drive inward from north and south, linking up at Houffalize on Jan 16 to sever the Bulge.'
         },
         {
           id: 'after', shortLabel: 'Aftermath', startT: 33.5, endT: 44.1,
           headline: '8 · Front Restored, Rhine Open',
-          desc: 'German columns retreat east across the border as Allies recapture St. Vith and restore the Dec 15 front line.',
-          funFact: 'Germany burned through its last strategic tank and fuel reserves in the Ardennes—leaving the road across the Rhine wide open just weeks later.'
+          desc: 'German columns retreat east across the border as Allies recapture St. Vith and restore the Dec 15 front line.'
         }
       ];
 
@@ -1153,8 +1108,6 @@
         mapKeyPopover: document.getElementById('mapKeyPopover'),
         storyTitle: document.getElementById('storyTitle'),
         storyDesc: document.getElementById('storyDesc'),
-        btnFunFact: document.getElementById('btnFunFact'),
-        funFactDrawer: document.getElementById('funFactDrawer'),
         btnPlayPause: document.getElementById('btnPlayPause'),
         iconPlay: document.getElementById('iconPlay'),
         iconPause: document.getElementById('iconPause'),
@@ -1194,7 +1147,6 @@
         playing: initialPlay,
         speedIdx: 1,
         speeds: [0.5, 1, 2],
-        funFactOpen: false,
         keyOpen: false,
         viewPreset: 'full',
         camLon: VIEW_PRESETS.full.lon,
@@ -2360,7 +2312,6 @@
           lastPhaseIdx = index;
           ui.storyTitle.textContent = phase.headline;
           ui.storyDesc.textContent = phase.desc;
-          ui.funFactDrawer.innerHTML = `<strong>Did you know?</strong> ${phase.funFact}`;
 
           milestoneEls.forEach((dot, idx) => {
             dot.classList.toggle('active', idx === index);
@@ -2468,13 +2419,6 @@
       }
 
       ui.btnCloseNote.addEventListener('click', closeFieldNote);
-
-      ui.btnFunFact.addEventListener('click', () => {
-        state.funFactOpen = !state.funFactOpen;
-        ui.funFactDrawer.classList.toggle('hidden', !state.funFactOpen);
-        ui.btnFunFact.classList.toggle('open', state.funFactOpen);
-        ui.btnFunFact.setAttribute('aria-expanded', String(state.funFactOpen));
-      });
 
       ui.btnKey.addEventListener('click', (e) => {
         e.stopPropagation();

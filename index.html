@@ -3,314 +3,788 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bastogne 1944–45 — Strategic Front-Line &amp; Force Movement Animation</title>
+  <title>Bastogne 1944–45 — An Illustrated Winter Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
+
     :root {
-      --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --paper: #F3EEE4;
+      --paper-card: rgba(251, 248, 242, 0.90);
+      --paper-solid: #FBF8F2;
+      --ink: #241F18;
+      --ink-muted: #6C6357;
+      --ink-faint: #9B9080;
+      --border: rgba(36, 31, 24, 0.12);
+      --border-strong: rgba(36, 31, 24, 0.22);
+      --allied: #295CA8;
+      --allied-dark: #1C427D;
+      --german: #BD3A32;
+      --german-dark: #8F2620;
+      --gold: #C88318;
+      --gold-soft: rgba(200, 131, 24, 0.14);
+      --shadow: 0 10px 30px rgba(36, 31, 24, 0.10), 0 2px 6px rgba(36, 31, 24, 0.05);
+
+      --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #040508;
-      color: #f4f4f5;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
       font-family: var(--font-sans);
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      user-select: none;
     }
-    .font-mono { font-family: var(--font-mono); }
 
-    /* Hide scrollbar on phase row */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #mapCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #mapCanvas:active { cursor: grabbing; }
 
-    /* Custom refined timeline slider */
-    input[type="range"].timeline-slider {
+    .atlas-card {
+      background: var(--paper-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* 1. Top-Left Masthead Pill */
+    #masthead {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 20;
+      padding: 10px 14px 11px;
+      min-width: 224px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .masthead-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .masthead-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .masthead-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .weather-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .weather-fog {
+      background: rgba(146, 177, 196, 0.22);
+      color: #365166;
+      border-color: rgba(146, 177, 196, 0.45);
+    }
+    .weather-clear {
+      background: rgba(200, 131, 24, 0.16);
+      color: #825209;
+      border-color: rgba(200, 131, 24, 0.35);
+    }
+
+    .balance-wrap {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .troop-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-width: 32px;
+    }
+    .troop-allied { color: var(--allied-dark); text-align: left; }
+    .troop-german { color: var(--german-dark); text-align: right; }
+
+    .balance-track {
+      position: relative;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(36, 31, 24, 0.09);
+      overflow: hidden;
+    }
+    .balance-allied {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, #3A73C4, var(--allied));
+      transition: width 0.2s ease;
+    }
+    .balance-german {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, var(--german), #D4564E);
+      transition: width 0.2s ease;
+    }
+    .balance-mid {
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      width: 1.5px;
+      background: rgba(251, 248, 242, 0.85);
+      transform: translateX(-50%);
+    }
+
+    /* 2. Top-Right View Switcher & Key */
+    #viewControls {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--ink);
+      color: #FBF8F2;
+      box-shadow: 0 2px 8px rgba(36, 31, 24, 0.18);
+    }
+
+    .key-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--paper-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .key-btn:hover { background: var(--paper-solid); transform: translateY(-1px); }
+    .key-btn.active { background: var(--ink); color: #FBF8F2; }
+
+    #mapKeyPopover {
+      position: fixed;
+      top: 56px;
+      right: 16px;
+      z-index: 30;
+      width: 238px;
+      padding: 13px 15px;
+      font-size: 12px;
+    }
+    .key-heading {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 9px;
+    }
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .key-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .key-hint {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* 3. Bottom-Center Compact Story & Timeline Dock */
+    #storyDock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: calc(100vw - 28px);
+      max-width: 600px;
+      z-index: 20;
+      padding: 12px 16px 12px;
+    }
+
+    .story-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .story-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .fun-fact-btn {
+      border: 1px solid rgba(200, 131, 24, 0.35);
+      background: var(--gold-soft);
+      color: #855208;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .fun-fact-btn:hover { background: rgba(200, 131, 24, 0.22); }
+    .fun-fact-btn.open {
+      background: var(--gold);
+      color: #FFFDF9;
+      border-color: var(--gold);
+    }
+
+    .story-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #3E372D;
+    }
+
+    .fun-fact-drawer {
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(200, 131, 24, 0.10);
+      border: 1px solid rgba(200, 131, 24, 0.22);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #463822;
+    }
+    .fun-fact-drawer strong {
+      color: #825209;
+      font-weight: 700;
+    }
+
+    /* Timeline & Transport */
+    .timeline-row {
+      margin-top: 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .play-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink);
+      color: #FBF8F2;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .play-btn:hover { background: #3A3227; }
+    .play-btn:active { transform: scale(0.94); }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease;
+    }
+    .step-btn:hover { color: var(--ink); background: #fff; }
+
+    .speed-btn {
+      height: 24px;
+      min-width: 34px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease;
+    }
+    .speed-btn:hover { color: var(--ink); background: #fff; }
+
+    .scrubber-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .edge-date {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slider-stage {
+      position: relative;
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="range"].atlas-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 3px;
-      background: linear-gradient(to right, rgba(255,255,255,0.85) var(--progress, 0%), rgba(255,255,255,0.12) var(--progress, 0%));
       border-radius: 999px;
+      background: linear-gradient(to right, var(--ink) var(--progress, 0%), rgba(36, 31, 24, 0.16) var(--progress, 0%));
       outline: none;
       cursor: pointer;
-      transition: height 0.15s ease;
+      position: relative;
+      z-index: 2;
     }
-    input[type="range"].timeline-slider:hover {
-      height: 5px;
-    }
-    input[type="range"].timeline-slider::-webkit-slider-thumb {
+    input[type="range"].atlas-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid #06080d;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 0 12px rgba(96, 176, 255, 0.55);
+      background: var(--gold);
+      border: 2px solid #FBF8F2;
+      box-shadow: 0 1px 4px rgba(36, 31, 24, 0.35);
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.14s ease;
     }
-    input[type="range"].timeline-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.22);
-      box-shadow: 0 0 0 2px rgba(255,255,255,0.35), 0 0 16px rgba(96, 176, 255, 0.8);
-    }
-    input[type="range"].timeline-slider::-moz-range-thumb {
+    input[type="range"].atlas-slider::-webkit-slider-thumb:hover { transform: scale(1.22); }
+    input[type="range"].atlas-slider::-moz-range-thumb {
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid #06080d;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 0 12px rgba(96, 176, 255, 0.55);
+      background: var(--gold);
+      border: 2px solid #FBF8F2;
+      box-shadow: 0 1px 4px rgba(36, 31, 24, 0.35);
       cursor: pointer;
     }
-    .glass-panel {
-      background: rgba(8, 10, 15, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.085);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    .milestone-dots {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .milestone-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1.5px solid #FBF8F2;
+      background: rgba(36, 31, 24, 0.30);
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .milestone-dot:hover {
+      transform: translate(-50%, -50%) scale(1.45);
+      background: var(--ink);
+    }
+    .milestone-dot.passed { background: var(--ink); }
+    .milestone-dot.active {
+      background: var(--gold);
+      width: 9px;
+      height: 9px;
+      box-shadow: 0 0 0 2px rgba(200, 131, 24, 0.25);
+    }
+
+    /* 4. Bottom-Right Zoom Pill */
+    #zoomControls {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.14s ease;
+    }
+    .zoom-btn:hover { background: rgba(36, 31, 24, 0.07); }
+    .zoom-btn + .zoom-btn { border-top: 1px solid var(--border); }
+
+    /* Hover Tooltip & Pinned Field Note */
+    #mapTooltip {
+      position: fixed;
+      z-index: 35;
+      pointer-events: none;
+      padding: 6px 10px;
+      border-radius: 10px;
+      max-width: 210px;
+    }
+    .tt-name {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .tt-role {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    #fieldNote {
+      position: fixed;
+      z-index: 40;
+      width: 265px;
+      max-width: calc(100vw - 28px);
+      padding: 13px 14px;
+      border-radius: 14px;
+    }
+    .fn-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fn-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .fn-title {
+      margin: 2px 0 0;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .fn-role {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .fn-desc {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #3E372D;
+    }
+    .fn-close {
+      border: none;
+      background: rgba(36, 31, 24, 0.07);
+      color: var(--ink-muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .fn-close:hover { background: rgba(36, 31, 24, 0.14); color: var(--ink); }
+
+    @media (max-width: 680px) {
+      #masthead {
+        top: 10px;
+        left: 10px;
+        right: 52px;
+        min-width: 0;
+        width: auto;
+        padding: 8px 11px 9px;
+      }
+      .masthead-title { font-size: 16px; }
+      .weather-pill { display: none; }
+      #viewControls {
+        top: 66px;
+        left: 10px;
+        right: auto;
+        gap: 6px;
+      }
+      .seg-btn { padding: 4px 9px; font-size: 11px; }
+      .key-btn {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+      }
+      #mapKeyPopover { top: 50px; right: 10px; }
+      #storyDock {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        transform: none;
+        padding: 10px 12px;
+      }
+      .story-title { font-size: 14.5px; }
+      .story-desc { font-size: 12px; }
+      .edge-date { display: none; }
+      #zoomControls {
+        right: 10px;
+        bottom: auto;
+        top: 66px;
+      }
+      .zoom-btn { width: 30px; height: 28px; }
     }
   </style>
 </head>
-<body class="bg-[#040508] text-zinc-100 h-screen h-[100dvh] flex flex-col overflow-hidden select-none">
+<body>
+  <canvas id="mapCanvas"></canvas>
 
-  <!-- Top Minimal Header -->
-  <header class="w-full shrink-0 border-b border-white/[0.07] bg-[#06080d]/95 backdrop-blur-md px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="relative flex items-center justify-center w-2.5 h-2.5 shrink-0">
-        <span class="absolute inline-flex h-full w-full rounded-full bg-amber-400/50 animate-ping"></span>
-        <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]"></span>
-      </div>
-      <div class="min-w-0 flex items-baseline gap-2.5 flex-wrap">
-        <h1 class="text-sm sm:text-[15px] font-semibold tracking-[0.18em] uppercase text-white">Bastogne</h1>
-        <span class="text-[11px] font-mono tracking-[0.12em] uppercase text-zinc-500 hidden lg:inline">Battle of the Bulge · 1944–45</span>
+  <!-- 1. Top-Left Masthead Pill -->
+  <aside id="masthead" class="atlas-card">
+    <div class="masthead-top">
+      <h1 class="masthead-title">Bastogne</h1>
+      <div class="masthead-meta">
+        <span id="weatherPill" class="weather-pill hidden"></span>
+        <span id="dateDisplay" class="date-label">DEC 15, 1944</span>
       </div>
     </div>
-
-    <!-- Live Date & Phase -->
-    <div class="flex items-center gap-2.5">
-      <span id="phaseBadge" class="text-[11px] font-mono font-medium tracking-[0.08em] uppercase px-2.5 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-zinc-300">
-        Pre-Battle
-      </span>
-      <span id="dateDisplay" class="font-mono text-sm sm:text-[15px] font-semibold tracking-[0.06em] text-white tabular-nums min-w-[116px] text-right">
-        DEC 15, 1944
-      </span>
+    <div class="balance-wrap" title="Committed troops in the Ardennes: Allied vs. German">
+      <span id="alliedTroops" class="troop-count troop-allied">83k</span>
+      <div class="balance-track">
+        <div id="alliedBar" class="balance-allied" style="width: 25%;"></div>
+        <div id="axisBar" class="balance-german" style="width: 75%;"></div>
+        <div class="balance-mid"></div>
+      </div>
+      <span id="axisTroops" class="troop-count troop-german">250k</span>
     </div>
+  </aside>
 
-    <!-- Unified Scale & Layer Controls -->
-    <div class="flex items-center gap-1.5 text-xs flex-wrap">
-      <div class="inline-flex rounded-lg border border-white/[0.09] bg-white/[0.025] p-0.5">
-        <button id="btnViewEurope" class="px-2.5 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white" title="Zoom out to the Western European Front">Europe</button>
-        <button id="btnViewFull" class="px-2.5 py-1 rounded-md text-xs font-medium transition bg-white/[0.12] text-white shadow-sm" title="Ardennes Theater View">Ardennes</button>
-        <button id="btnViewZoom" class="px-2.5 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white" title="Close-up on Bastogne 7-Road Hub">Bastogne</button>
-      </div>
-      <div class="hidden sm:block w-px h-4 bg-white/10 mx-0.5"></div>
-      <button id="btnToggleUnits" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]" title="Toggle Tanks, Troops &amp; Planes">
-        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.85)]"></span>
-        Forces
-      </button>
-      <button id="btnToggleRoads" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]" title="Toggle 7 Strategic Roads">
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.85)]"></span>
-        7 Roads
-      </button>
-      <button id="btnToggleSat" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]" title="Toggle Satellite Imagery">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]"></span>
-        Satellite
-      </button>
-      <button id="btnToggleRef" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.10] bg-white/[0.04] text-zinc-300 text-xs font-medium transition hover:bg-white/[0.09]" title="Toggle Dec 15 Pre-Battle Front Line">
-        <span class="w-2.5 border-t border-dashed border-zinc-400"></span>
-        Dec 15
-      </button>
+  <!-- 2. Top-Right View Switcher & Key -->
+  <nav id="viewControls" aria-label="Map scale and key">
+    <div class="atlas-card segmented">
+      <button id="btnViewEurope" class="seg-btn" type="button">Europe</button>
+      <button id="btnViewFull" class="seg-btn active" type="button">Ardennes</button>
+      <button id="btnViewZoom" class="seg-btn" type="button">Bastogne</button>
     </div>
-  </header>
+    <button id="btnKey" class="key-btn" type="button" aria-expanded="false" title="Map Key">?</button>
+  </nav>
 
-  <!-- Slim Telemetry & Power Balance Strip -->
-  <div class="w-full shrink-0 border-b border-white/[0.06] bg-[#080a10]/90 px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-3 z-20">
-    <!-- Live Force Magnitude & Momentum Balance -->
-    <div class="flex items-center gap-2.5 flex-1 min-w-[240px] max-w-xl">
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#4da3ff] shadow-[0_0_6px_rgba(77,163,255,0.8)]"></span>
-        <span class="text-[11px] uppercase tracking-wider text-zinc-500 hidden sm:inline">Allied</span>
-        <span id="alliedTroops" class="font-mono text-xs font-semibold text-[#7cc0ff] tabular-nums">83k</span>
-      </div>
-
-      <div class="relative flex-1 h-1.5 rounded-full bg-white/[0.08] overflow-hidden" title="Operational Power &amp; Troop Balance">
-        <div id="alliedBar" class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#1d4ed8] via-[#3b82f6] to-[#60b0ff] transition-all duration-200" style="width: 30%;"></div>
-        <div id="axisBar" class="absolute right-0 top-0 bottom-0 bg-gradient-to-l from-[#b91c1c] via-[#ef4444] to-[#ff5e54] transition-all duration-200" style="width: 70%;"></div>
-        <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/40"></div>
-      </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span id="axisTroops" class="font-mono text-xs font-semibold text-[#ff746c] tabular-nums text-right">250k</span>
-        <span class="text-[11px] uppercase tracking-wider text-zinc-500 hidden sm:inline">German</span>
-        <span class="w-1.5 h-1.5 rounded-full bg-[#ff453a] shadow-[0_0_6px_rgba(255,69,58,0.8)]"></span>
-      </div>
+  <!-- Collapsible Map Key Popover (collapsed by default) -->
+  <div id="mapKeyPopover" class="atlas-card hidden" role="dialog" aria-label="Map Key">
+    <div class="key-heading">Atlas Key</div>
+    <div class="key-row">
+      <span class="key-swatch" style="background: rgba(41, 92, 168, 0.25); border: 1.5px solid #295CA8;"></span>
+      <span>Allied Forces &amp; Front</span>
     </div>
-
-    <!-- Air / Hub / Bulge Telemetry -->
-    <div class="flex items-center gap-3 sm:gap-4 text-[11px] flex-wrap">
-      <div class="flex items-center gap-1.5">
-        <span class="text-zinc-500 uppercase tracking-wider">Air</span>
-        <span id="airStatus" class="font-mono font-medium text-zinc-300">STANDBY</span>
-      </div>
-      <span class="text-white/10">·</span>
-      <div class="flex items-center gap-1.5">
-        <span class="text-zinc-500 uppercase tracking-wider">Hub</span>
-        <span id="hubStatus" class="font-mono font-medium text-amber-300">ALLIED</span>
-      </div>
-      <span class="hidden md:inline text-white/10">·</span>
-      <div class="hidden md:flex items-center gap-1.5">
-        <span class="text-zinc-500 uppercase tracking-wider">Bulge</span>
-        <span id="bulgeDepth" class="font-mono font-medium text-zinc-200 tabular-nums w-11">0 km</span>
-      </div>
+    <div class="key-row">
+      <span class="key-swatch" style="background: repeating-linear-gradient(45deg, rgba(189,58,50,0.22), rgba(189,58,50,0.22) 2px, transparent 2px, transparent 5px); border: 1.5px solid #BD3A32;"></span>
+      <span>German Bulge &amp; Panzers</span>
     </div>
+    <div class="key-row">
+      <span class="key-swatch" style="background: rgba(200, 131, 24, 0.25); border: 1.5px solid #C88318; border-radius: 50%;"></span>
+      <span>Bastogne 7-Road Hub</span>
+    </div>
+    <div class="key-row">
+      <span class="key-swatch" style="background: rgba(146, 177, 196, 0.35); border: 1.5px solid #295CA8; border-radius: 50%;"></span>
+      <span>C-47 Air Resupply</span>
+    </div>
+    <div class="key-hint">Click any city dot or the <strong>"NUTS!"</strong> stamp for field notes. Scroll or drag to explore.</div>
   </div>
 
-  <!-- Main Map Canvas Area -->
-  <main class="relative flex-1 w-full min-h-0 bg-[#040508] overflow-hidden">
-    <canvas id="mapCanvas" class="absolute inset-0 block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-
-    <!-- Minimalist Glass Legend (Top-Right of Canvas) -->
-    <div class="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-5 flex flex-col gap-1.5 text-[11px] glass-panel rounded-xl px-3.5 py-2.5">
-      <div class="flex items-center gap-2.5">
-        <svg class="w-4 h-3 text-[#60b0ff] shrink-0" viewBox="0 0 20 12" fill="currentColor">
-          <rect x="2" y="2" width="11" height="8" rx="1.5"></rect>
-          <rect x="11" y="5" width="7" height="2" rx="0.5"></rect>
-        </svg>
-        <span class="text-zinc-300">Allied Forces</span>
-      </div>
-      <div class="flex items-center gap-2.5">
-        <svg class="w-4 h-3 text-[#ff544a] shrink-0" viewBox="0 0 20 12" fill="currentColor">
-          <rect x="7" y="2" width="11" height="8" rx="1.5"></rect>
-          <rect x="2" y="5" width="7" height="2" rx="0.5"></rect>
-        </svg>
-        <span class="text-zinc-300">German Forces</span>
-      </div>
-      <div class="flex items-center gap-2.5">
-        <svg class="w-4 h-3.5 text-[#bae6fd] shrink-0" viewBox="0 0 20 16" fill="currentColor">
-          <path d="M18 8L11 6.5L7 1.5H5L7.5 6.8L3.2 7.2L1.8 5.2H0.8L1.8 8L0.8 10.8H1.8L3.2 8.8L7.5 9.2L5 14.5H7L11 9.5L18 8Z"></path>
-        </svg>
-        <span class="text-zinc-300">Allied Air &amp; Drops</span>
-      </div>
-      <div class="h-px bg-white/[0.07] my-0.5"></div>
-      <div class="flex items-center gap-2.5">
-        <span class="w-4 h-0.5 bg-amber-400 rounded-full shadow-[0_0_6px_rgba(251,191,36,0.7)] shrink-0"></span>
-        <span class="text-zinc-300">7-Road Hub</span>
-      </div>
-      <div class="flex items-center gap-2.5">
-        <span class="w-4 border-t border-dashed border-zinc-500 shrink-0"></span>
-        <span class="text-zinc-400">Dec 15 Front</span>
-      </div>
+  <!-- 3. Bottom-Center Compact Story & Timeline Dock -->
+  <section id="storyDock" class="atlas-card" aria-label="Battle timeline and narrative">
+    <div class="story-head">
+      <h2 id="storyTitle" class="story-title">1 · Crossroads in the Woods</h2>
+      <button id="btnFunFact" class="fun-fact-btn" type="button" aria-expanded="false">✦ Fun Fact</button>
     </div>
+    <p id="storyDesc" class="story-desc">
+      Seven Ardennes highways meet at Bastogne, making this quiet Belgian town the lock on Germany’s road to Antwerp.
+    </p>
+    <div id="funFactDrawer" class="fun-fact-drawer hidden"></div>
 
-    <!-- Weather / Fog Indicator Pill (Top-Left of Canvas) -->
-    <div id="skyBanner" class="pointer-events-none hidden absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-full border px-3.5 py-1.5 text-[11px] font-mono tracking-wide backdrop-blur-md shadow-lg transition-all">
-    </div>
-
-    <!-- Subtle Zoom/Pan Controls (Bottom-Right) -->
-    <div class="absolute bottom-24 sm:bottom-5 right-3 sm:right-5 flex flex-col items-end gap-1.5 z-20">
-      <div class="flex flex-col sm:flex-row items-center gap-0.5 glass-panel rounded-lg p-0.5">
-        <button id="btnZoomOut" class="w-7 h-7 rounded-md text-sm font-mono text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Zoom Out (−)">−</button>
-        <button id="btnZoomIn" class="w-7 h-7 rounded-md text-sm font-mono text-zinc-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition" title="Zoom In (+)">+</button>
+    <div class="timeline-row">
+      <div class="transport">
+        <button id="btnPlayPause" class="play-btn" type="button" title="Play / Pause (Space)">
+          <svg id="iconPause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg id="iconPlay" class="hidden" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-left:1px;">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+        </button>
+        <button id="btnPrev" class="step-btn" type="button" title="Previous Chapter (←)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button id="btnNext" class="step-btn" type="button" title="Next Chapter (→)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <button id="btnSpeed" class="speed-btn" type="button" title="Playback Speed">1×</button>
       </div>
-      <span class="pointer-events-none hidden sm:inline text-[11px] font-mono text-zinc-500/90 drop-shadow">Scroll · Drag</span>
-    </div>
 
-    <!-- Hover Tooltip -->
-    <div id="mapTooltip" class="pointer-events-none hidden absolute z-30 max-w-[240px] rounded-xl glass-panel px-3.5 py-2.5">
-      <div id="ttTitle" class="text-xs font-semibold uppercase tracking-wider text-white"></div>
-      <div id="ttRole" class="text-[11px] text-amber-300/90 font-mono mt-0.5"></div>
-      <p id="ttDesc" class="text-xs text-zinc-300 mt-1.5 leading-relaxed"></p>
-    </div>
-
-    <!-- Clean Narrative Event Caption Overlay (Bottom Center of Map) -->
-    <div class="pointer-events-none absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-[660px] z-20">
-      <div class="glass-panel rounded-2xl px-4 sm:px-5 py-3 relative overflow-hidden">
-        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-        <div class="flex items-center justify-between gap-3 mb-1">
-          <h2 id="eventTitle" class="text-xs sm:text-[13px] font-semibold tracking-[0.06em] text-white uppercase">
-            The Strategic Crossroads
-          </h2>
-          <span id="eventShiftTag" class="text-[11px] font-mono tracking-wide text-amber-300/95 shrink-0">
-            WHY BASTOGNE MATTERED
-          </span>
+      <div class="scrubber-wrap">
+        <span class="edge-date">Dec 15</span>
+        <div class="slider-stage">
+          <input id="timeSlider" type="range" min="0" max="44" step="0.05" value="0" class="atlas-slider" aria-label="Battle timeline" />
+          <div id="milestoneDots" class="milestone-dots"></div>
         </div>
-        <p id="eventDesc" class="text-xs sm:text-[13px] text-zinc-300/95 leading-relaxed">
-          Seven major Ardennes highways converge at Bastogne. To reach the Meuse River and split the Allies at Antwerp, Germany's panzers had to seize this hub.
-        </p>
+        <span class="edge-date">Jan 28</span>
       </div>
     </div>
-  </main>
+  </section>
 
-  <!-- Bottom Timeline & Playback Controls -->
-  <footer class="w-full shrink-0 border-t border-white/[0.07] bg-[#06080d]/95 backdrop-blur-md px-4 sm:px-6 py-2.5 z-20">
-    <div class="max-w-6xl mx-auto flex flex-col gap-2">
-      <!-- Phase Quick-Jump Row -->
-      <div id="phaseButtons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <!-- Populated by JS -->
+  <!-- 4. Bottom-Right Zoom Pill -->
+  <div id="zoomControls" class="atlas-card">
+    <button id="btnZoomIn" class="zoom-btn" type="button" title="Zoom In (+)">+</button>
+    <button id="btnZoomOut" class="zoom-btn" type="button" title="Zoom Out (−)">−</button>
+  </div>
+
+  <!-- Lightweight Hover Tooltip -->
+  <div id="mapTooltip" class="atlas-card hidden">
+    <div id="ttTitle" class="tt-name"></div>
+    <div id="ttRole" class="tt-role"></div>
+  </div>
+
+  <!-- Pinned Interactive Field Note -->
+  <div id="fieldNote" class="atlas-card hidden" role="dialog" aria-label="Field Note">
+    <div class="fn-head">
+      <div>
+        <div id="fnTag" class="fn-tag">FIELD NOTE</div>
+        <h3 id="fnTitle" class="fn-title"></h3>
+        <div id="fnRole" class="fn-role"></div>
       </div>
-
-      <!-- Scrubber + Transport Row -->
-      <div class="flex items-center gap-3">
-        <!-- Play / Pause / Step -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnPlayPause" class="w-8 h-8 rounded-full bg-white text-[#050608] flex items-center justify-center hover:bg-zinc-200 active:scale-95 transition shadow-[0_0_16px_rgba(255,255,255,0.22)]" title="Play / Pause (Space)">
-            <svg id="iconPause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-            </svg>
-            <svg id="iconPlay" class="w-3.5 h-3.5 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="6,4 20,12 6,20"></polygon>
-            </svg>
-          </button>
-          <button id="btnPrev" class="w-7 h-7 rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.09] flex items-center justify-center transition" title="Previous Phase (←)">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-          <button id="btnNext" class="w-7 h-7 rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.09] flex items-center justify-center transition" title="Next Phase (→)">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Scrubber -->
-        <div class="flex-1 flex items-center gap-2.5 min-w-0">
-          <span class="font-mono text-[11px] text-zinc-500 hidden sm:inline shrink-0">DEC 15</span>
-          <input id="timeSlider" type="range" min="0" max="44" step="0.05" value="0" class="timeline-slider" />
-          <span class="font-mono text-[11px] text-zinc-500 hidden sm:inline shrink-0">JAN 28</span>
-        </div>
-
-        <!-- Speed & Replay -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnSpeed" class="px-2.5 py-1 rounded-lg border border-white/[0.09] bg-white/[0.03] font-mono text-xs text-zinc-300 hover:text-white hover:bg-white/[0.09] transition tabular-nums min-w-[42px]" title="Cycle Playback Speed">
-            1×
-          </button>
-          <button id="btnReplay" class="px-2.5 py-1 rounded-lg border border-white/[0.09] bg-white/[0.03] text-xs text-zinc-300 hover:text-white hover:bg-white/[0.09] transition" title="Restart Animation">
-            ↺
-          </button>
-        </div>
-      </div>
-      <div id="satAttribution" class="text-[11px] text-zinc-500/80 leading-tight">
-        Satellite imagery: <a href="https://s2maps.eu" target="_blank" rel="noopener" class="underline decoration-zinc-600 hover:text-zinc-300">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. Modern imagery shown for terrain context.
-      </div>
+      <button id="btnCloseNote" class="fn-close" type="button" aria-label="Close field note">×</button>
     </div>
-  </footer>
+    <p id="fnDesc" class="fn-desc"></p>
+  </div>
 
   <script>
     (() => {
       'use strict';
 
       // =========================================================================
-      // 1. GEOGRAPHIC DATA — WESTERN EUROPEAN FRONT + ARDENNES / BASTOGNE
+      // 1. GEOGRAPHIC DATA — WESTERN FRONT, ARDENNES FOREST & BASTOGNE HUB
       // =========================================================================
       const COS_LAT = Math.cos(50.1 * Math.PI / 180);
 
@@ -348,87 +822,94 @@
         [[6.14, 50.13], [6.00, 50.11], [5.89, 50.06], [5.82, 49.97], [5.76, 49.86], [5.83, 49.75], [5.88, 49.64], [5.82, 49.55]]
       ];
 
+      // Subtle topographic contour loops across the Ardennes plateau
+      const ELEVATION_RINGS = [
+        [[5.15, 50.12], [5.38, 50.30], [5.75, 50.44], [6.14, 50.40], [6.24, 50.16], [6.06, 49.92], [5.72, 49.84], [5.32, 49.92]],
+        [[5.44, 50.08], [5.62, 50.23], [5.88, 50.32], [6.06, 50.24], [6.02, 50.02], [5.78, 49.93], [5.52, 49.96]],
+        [[5.62, 50.05], [5.74, 50.14], [5.91, 50.13], [5.93, 50.00], [5.75, 49.96]]
+      ];
+
       const CITIES = [
         { id: 'bastogne', name: 'BASTOGNE', lon: 5.717, lat: 50.000, tier: 'hub',
-          role: '7-Road Arterial Crossroads',
-          desc: 'All seven major highways through the dense Ardennes highlands meet here. Holding Bastogne choked Germany’s 5th Panzer supply network and broke their race to Antwerp.' },
-        { id: 'antwerp', name: 'ANTWERP', lon: 4.402, lat: 51.219, tier: 'euro_goal',
-          role: 'Primary Allied Supply Port · Hitler’s Target',
-          desc: 'Opened in Nov 1944, Antwerp supplied the entire Allied Western Front. Hitler gambled everything on punching through Bastogne to capture Antwerp and split the Allied armies in two.' },
+          role: '7-Road Crossroads',
+          desc: 'All seven major highways through the dense Ardennes highlands meet here. Holding Bastogne choked Germany’s 5th Panzer supply lines and broke their race to Antwerp.' },
+        { id: 'antwerp', name: 'Antwerp', lon: 4.402, lat: 51.219, tier: 'euro_goal',
+          role: 'Allied Supply Port · Hitler’s Target',
+          desc: 'Opened in Nov 1944, Antwerp supplied the entire Allied Western Front. Hitler gambled everything on punching through Bastogne to split the Allies at Antwerp.' },
         { id: 'brussels', name: 'Brussels', lon: 4.352, lat: 50.850, tier: 'euro',
-          role: 'Liberated Belgian Capital', desc: 'Key Allied communications center along the axis between the Ardennes and Antwerp.' },
+          role: 'Belgian Capital', desc: 'Key Allied communications center between the Ardennes and Antwerp.' },
         { id: 'paris', name: 'Paris', lon: 2.352, lat: 48.857, tier: 'euro',
           role: 'Allied Rear Hub', desc: 'Major Allied logistics base behind the Western Front.' },
         { id: 'reims', name: 'Reims', lon: 4.032, lat: 49.258, tier: 'euro',
-          role: 'Airborne Reserve Staging', desc: 'The 101st and 82nd Airborne Divisions raced east from Reims by truck to save Bastogne and the northern shoulder.' },
+          role: 'Airborne Staging', desc: 'The 101st and 82nd Airborne Divisions raced east from Reims by truck to save Bastogne.' },
         { id: 'amsterdam', name: 'Amsterdam', lon: 4.904, lat: 52.368, tier: 'euro',
-          role: 'German-Occupied Netherlands', desc: 'Remained under German occupation north of the Rhine–Maas front through winter 1944–45.' },
+          role: 'Occupied Netherlands', desc: 'Remained north of the Rhine–Maas front through winter 1944–45.' },
         { id: 'rotterdam', name: 'Rotterdam', lon: 4.478, lat: 51.924, tier: 'euro',
-          role: 'Northern Anchor of Western Front', desc: 'Near the North Sea mouth of the Rhine–Maas line where the Western Front anchored in the north.' },
+          role: 'Northern Front Anchor', desc: 'Near the North Sea mouth of the Rhine–Maas line.' },
         { id: 'aachen', name: 'Aachen', lon: 6.084, lat: 50.775, tier: 'euro',
-          role: 'First German City Captured', desc: 'Just north of the Ardennes; US First Army pierced the Siegfried Line here in Oct 1944.' },
+          role: 'First German City Captured', desc: 'US First Army pierced the Siegfried Line here in Oct 1944.' },
         { id: 'cologne', name: 'Cologne', lon: 6.960, lat: 50.938, tier: 'euro',
-          role: 'Rhine River Crossing', desc: 'Major German city on the Rhine guarding the approaches to the Ruhr industrial heartland.' },
+          role: 'Rhine River Crossing', desc: 'Major German city on the Rhine guarding the Ruhr industrial heartland.' },
         { id: 'frankfurt', name: 'Frankfurt', lon: 8.682, lat: 50.111, tier: 'euro',
-          role: 'German Heartland Hub', desc: 'Strategic German rail and industrial center east of the Rhine.' },
+          role: 'German Rail Hub', desc: 'Strategic German rail and industrial center east of the Rhine.' },
         { id: 'metz', name: 'Metz', lon: 6.176, lat: 49.119, tier: 'euro',
-          role: 'Patton’s Previous Sector', desc: 'US Third Army pivoted 90° north from Metz in 48 hours to relieve Bastogne.' },
+          role: 'Patton’s Pivot Base', desc: 'US Third Army pivoted 90° north from Metz in 48 hours to relieve Bastogne.' },
         { id: 'strasbourg', name: 'Strasbourg', lon: 7.752, lat: 48.573, tier: 'euro',
-          role: 'Rhine Front in Alsace', desc: 'Allied stronghold on the Upper Rhine threatened by Operation Nordwind in Jan 1945.' },
+          role: 'Rhine Front in Alsace', desc: 'Allied stronghold on the Upper Rhine threatened in Jan 1945.' },
         { id: 'basel', name: 'Basel', lon: 7.589, lat: 47.559, tier: 'euro',
-          role: 'Southern Anchor · Swiss Border', desc: 'Neutral Switzerland formed the southern terminus of the Western European Front.' },
+          role: 'Swiss Border Anchor', desc: 'Neutral Switzerland formed the southern end of the Western Front.' },
         { id: 'london', name: 'London', lon: -0.127, lat: 51.507, tier: 'euro',
-          role: 'Allied Air & Supply Base', desc: 'Allied air wings and strategic reserves launched from Britain during the crisis.' },
+          role: 'Allied Air Base', desc: 'Allied air wings and strategic reserves launched from Britain.' },
 
         // Ardennes Theater
         { id: 'dinant', name: 'Dinant', lon: 4.912, lat: 50.261, tier: 'major',
-          role: 'Meuse River Crossing Goal', desc: 'Primary bridgehead on the Meuse River that German panzers needed to reach Antwerp.' },
-        { id: 'namur', name: 'Namur', lon: 4.867, lat: 50.467, tier: 'major',
-          role: 'Meuse River Fortress City', desc: 'Key Allied Meuse crossing on the highway northwest from Bastogne.' },
+          role: 'Meuse Crossing Goal', desc: 'Primary Meuse River bridgehead that German panzers needed to reach Antwerp.' },
+        { id: 'namur', name: 'Namur', lon: 4.867, lat: 50.467, tier: 'minor',
+          role: 'Meuse Fortress City', desc: 'Key Allied Meuse crossing northwest of Bastogne.' },
         { id: 'liege', name: 'Liège', lon: 5.567, lat: 50.625, tier: 'major',
           role: 'Allied Fuel Depot', desc: 'Massive US 1st Army fuel depot—vital target for fuel-starved German armor.' },
-        { id: 'celles', name: 'Celles', lon: 5.008, lat: 50.228, tier: 'event',
-          role: 'High-Water Mark (Dec 24–25)', desc: 'Farthest westward German advance—4 miles from the Meuse—where out-of-fuel 2nd Panzer was destroyed.' },
-        { id: 'marche', name: 'Marche', lon: 5.344, lat: 50.227, tier: 'town',
-          role: 'NW Road Junction', desc: 'Allied resistance on the N4 highway narrowed the German armored spearhead.' },
-        { id: 'laroche', name: 'La Roche', lon: 5.576, lat: 50.183, tier: 'town',
-          role: 'Ourthe River Crossing', desc: 'Bridge chokepoint northwest of Bastogne, retaken by British and US forces in January.' },
+        { id: 'celles', name: 'Celles', lon: 5.008, lat: 50.228, tier: 'spotlight',
+          role: 'High-Water Mark (Dec 24–25)', desc: 'Farthest westward German advance—just 4 miles from the Meuse—where out-of-fuel 2nd Panzer was stopped.' },
+        { id: 'marche', name: 'Marche', lon: 5.344, lat: 50.227, tier: 'minor',
+          role: 'NW Highway Junction', desc: 'Allied resistance on the N4 narrowed the German armored spearhead.' },
+        { id: 'laroche', name: 'La Roche', lon: 5.576, lat: 50.183, tier: 'minor',
+          role: 'Ourthe River Bridge', desc: 'River chokepoint northwest of Bastogne, retaken by Allies in January.' },
         { id: 'houffalize', name: 'Houffalize', lon: 5.789, lat: 50.132, tier: 'key',
           role: 'Allied Link-Up (Jan 16)', desc: 'Valley junction north of Bastogne where US 1st and 3rd Armies met to sever the Bulge.' },
         { id: 'stvith', name: 'St. Vith', lon: 6.127, lat: 50.281, tier: 'key',
           role: 'Northern Road Hub', desc: 'US VIII Corps held St. Vith until Dec 21, disrupting the German timetable. Recaptured Jan 23.' },
         { id: 'elsenborn', name: 'Elsenborn', lon: 6.195, lat: 50.465, tier: 'key',
-          role: 'Unbroken Northern Shoulder', desc: 'US 2nd and 99th Infantry halted the 6th SS Panzer Army here, blocking the fastest road to Antwerp.' },
-        { id: 'malmedy', name: 'Malmedy', lon: 6.028, lat: 50.427, tier: 'town',
-          role: 'Northern Shoulder', desc: 'Anchor point for the January US 1st Army counter-offensive south.' },
+          role: 'Northern Shoulder', desc: 'US 2nd and 99th Infantry halted the 6th SS Panzer Army here, blocking the fastest road to Antwerp.' },
+        { id: 'malmedy', name: 'Malmedy', lon: 6.028, lat: 50.427, tier: 'minor',
+          role: 'Northern Shoulder', desc: 'Anchor point for the January US 1st Army push south.' },
         { id: 'lagleize', name: 'La Gleize', lon: 5.847, lat: 50.413, tier: 'minor',
-          role: 'Peiper Halted (Dec 23)', desc: 'Kampfgruppe Peiper’s SS panzers ran dry of fuel here and abandoned their Tiger tanks.' },
-        { id: 'sthubert', name: 'St-Hubert', lon: 5.374, lat: 50.026, tier: 'town',
+          role: 'Peiper Halted (Dec 23)', desc: 'Kampfgruppe Peiper ran dry of fuel here and abandoned its Tiger tanks.' },
+        { id: 'sthubert', name: 'St-Hubert', lon: 5.374, lat: 50.026, tier: 'minor',
           role: 'Western Ardennes Road', desc: 'Western junction along the road from Bastogne toward Dinant.' },
-        { id: 'neufchateau', name: 'Neufchâteau', lon: 5.435, lat: 49.841, tier: 'town',
+        { id: 'neufchateau', name: 'Neufchâteau', lon: 5.435, lat: 49.841, tier: 'minor',
           role: 'SW Rear HQ', desc: 'Allied staging town southwest of Bastogne.' },
         { id: 'arlon', name: 'Arlon', lon: 5.817, lat: 49.683, tier: 'key',
-          role: 'Patton’s 3rd Army Base', desc: 'Staging base for 4th Armored Division’s relief drive north into Bastogne.' },
+          role: 'Patton’s Relief Base', desc: 'Staging base for 4th Armored Division’s relief drive north into Bastogne.' },
         { id: 'martelange', name: 'Martelange', lon: 5.744, lat: 49.831, tier: 'minor',
           role: 'Relief Highway (N4)', desc: 'Southern highway crossing on Patton’s drive to Bastogne.' },
-        { id: 'clervaux', name: 'Clervaux', lon: 6.031, lat: 50.055, tier: 'town',
-          role: 'Delaying Stand (Dec 16–18)', desc: 'US 28th Infantry delayed 5th Panzer here, buying crucial time for the 101st Airborne.' },
-        { id: 'wiltz', name: 'Wiltz', lon: 5.932, lat: 49.969, tier: 'town',
-          role: 'Eastern Approach', desc: 'Last delaying stand of US 28th Division east of Bastogne on Dec 19.' },
-        { id: 'echternach', name: 'Echternach', lon: 6.421, lat: 49.812, tier: 'town',
+        { id: 'clervaux', name: 'Clervaux', lon: 6.031, lat: 50.055, tier: 'spotlight',
+          role: 'Delaying Stand (Dec 16–18)', desc: 'US 28th Infantry delayed 5th Panzer here, buying crucial time for the 101st Airborne to reach Bastogne.' },
+        { id: 'wiltz', name: 'Wiltz', lon: 5.932, lat: 49.969, tier: 'minor',
+          role: 'Eastern Approach', desc: 'Delaying stand of US 28th Division east of Bastogne on Dec 19.' },
+        { id: 'echternach', name: 'Echternach', lon: 6.421, lat: 49.812, tier: 'minor',
           role: 'Southern Anchor', desc: 'Southern flank along the Sauer River contained by US forces.' },
         { id: 'diekirch', name: 'Diekirch', lon: 6.157, lat: 49.868, tier: 'minor',
           role: 'Southern Flank', desc: 'Sauer River town on the southern rim of the Bulge.' },
-        { id: 'luxembourg', name: 'Luxembourg', lon: 6.130, lat: 49.615, tier: 'major',
-          role: 'Allied Southern Bastion', desc: 'Protected Patton’s right flank during the relief drive.' },
+        { id: 'luxembourg', name: 'Luxembourg', lon: 6.130, lat: 49.615, tier: 'minor',
+          role: 'Southern Bastion', desc: 'Protected Patton’s right flank during the relief drive.' },
         { id: 'prum', name: 'Prüm', lon: 6.425, lat: 50.207, tier: 'minor',
-          role: 'German Staging / Westwall', desc: 'German staging hub inside the Siegfried Line.' },
+          role: 'German Staging', desc: 'German staging hub inside the Westwall.' },
 
         // Bastogne Local Perimeter
         { id: 'noville', name: 'Noville', lon: 5.764, lat: 50.065, tier: 'local',
           role: 'Northern Outpost (Dec 19–20)', desc: '101st Airborne & 10th Armored fought a fierce delaying action keeping the north road blocked.' },
         { id: 'foy', name: 'Foy', lon: 5.749, lat: 50.044, tier: 'local',
-          role: 'Northern Perimeter Line', desc: 'Held by Germans during the siege; famously recaptured by 101st Airborne in Jan 1945.' },
+          role: 'Northern Perimeter', desc: 'Held by German troops during the siege; recaptured by 101st Airborne in Jan 1945.' },
         { id: 'longvilly', name: 'Longvilly', lon: 5.821, lat: 50.026, tier: 'local',
           role: 'Eastern Approach', desc: 'Dec 18–19 armored clashes delaying German advance from Clervaux.' },
         { id: 'wardin', name: 'Wardin', lon: 5.792, lat: 49.997, tier: 'local',
@@ -436,7 +917,7 @@
         { id: 'marvie', name: 'Marvie', lon: 5.752, lat: 49.985, tier: 'local',
           role: 'SE Perimeter', desc: 'Perimeter village defending Bastogne against Christmas assaults.' },
         { id: 'assenois', name: 'Assenois', lon: 5.691, lat: 49.946, tier: 'local',
-          role: 'Breakthrough Point (Dec 26)', desc: 'Sherman tank "Cobra King" of 4th Armored broke through Assenois at 16:50 Dec 26 to end the siege.' },
+          role: 'Breakthrough Point (Dec 26)', desc: 'Sherman tank "Cobra King" of 4th Armored broke through Assenois at 16:50 Dec 26 to lift the siege.' },
         { id: 'sibret', name: 'Sibret', lon: 5.635, lat: 49.972, tier: 'local',
           role: 'SW Approach', desc: 'Contested village along the southwest Neufchâteau highway.' },
         { id: 'champlon', name: 'Champlon', lon: 5.495, lat: 50.109, tier: 'local',
@@ -444,17 +925,17 @@
       ];
 
       const RIVERS = [
-        { name: 'RHINE RIVER', euroOnly: true, major: true, labelPt: [7.55, 50.45], labelAngle: 0.95,
+        { name: 'Rhine', euroOnly: true, major: true, labelPt: [7.55, 50.45], labelAngle: 0.95,
           pts: [[4.12, 51.98], [4.95, 51.90], [5.91, 51.98], [6.22, 51.78], [6.76, 51.23], [6.96, 50.94], [7.15, 50.68], [7.60, 50.36], [8.25, 50.00], [8.46, 49.49], [8.34, 49.02], [7.78, 48.57], [7.59, 47.56], [8.55, 47.66]] },
-        { name: 'MEUSE', euroOnly: false, major: true, labelPt: [4.88, 50.35], labelAngle: -1.12,
+        { name: 'Meuse', euroOnly: false, major: true, labelPt: [4.88, 50.35], labelAngle: -1.12,
           pts: [[5.35, 49.15], [4.98, 49.68], [4.75, 49.92], [4.82, 50.08], [4.89, 50.17], [4.912, 50.261], [4.89, 50.36], [4.867, 50.467], [5.05, 50.49], [5.24, 50.52], [5.43, 50.57], [5.567, 50.625], [5.70, 50.85], [5.98, 51.22], [6.15, 51.40], [5.65, 51.78], [4.80, 51.75], [4.12, 51.92]] },
-        { name: 'SEINE', euroOnly: true, major: false,
+        { name: 'Seine', euroOnly: true, major: false,
           pts: [[0.12, 49.48], [1.09, 49.44], [1.85, 49.05], [2.35, 48.86], [2.95, 48.42], [4.08, 48.30]] },
-        { name: 'MOSELLE', euroOnly: true, major: false,
+        { name: 'Moselle', euroOnly: true, major: false,
           pts: [[7.60, 50.36], [7.08, 49.95], [6.64, 49.75], [6.37, 49.57], [6.18, 49.12], [6.18, 48.69]] },
-        { name: 'OUR / SAUER', euroOnly: false, major: false,
+        { name: 'Our / Sauer', euroOnly: false, major: false,
           pts: [[6.22, 50.32], [6.18, 50.21], [6.14, 50.12], [6.15, 50.02], [6.20, 49.93], [6.28, 49.87], [6.36, 49.83], [6.43, 49.80], [6.49, 49.73]] },
-        { name: 'OURTHE', euroOnly: false, major: false,
+        { name: 'Ourthe', euroOnly: false, major: false,
           pts: [[5.92, 50.11], [5.789, 50.132], [5.66, 50.14], [5.576, 50.183], [5.47, 50.26], [5.52, 50.36], [5.56, 50.48], [5.567, 50.625]] }
       ];
 
@@ -475,8 +956,37 @@
         [[5.817, 49.683], [6.130, 49.615], [6.157, 49.868]]
       ];
 
+      // Deterministic pine forest clusters across the Ardennes (avoiding roads & towns)
+      const PINE_CLUSTERS = (() => {
+        const pts = [];
+        let seed = 19441216;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        const minDistTo = (lon, lat, arr) => {
+          let best = 99;
+          for (let i = 0; i < arr.length; i++) {
+            const d = Math.hypot((lon - arr[i][0]) * COS_LAT, lat - arr[i][1]);
+            if (d < best) best = d;
+          }
+          return best;
+        };
+        const cityCoords = CITIES.map(c => [c.lon, c.lat]);
+        const roadPts = BASTOGNE_ROADS.flatMap(r => r.pts);
+
+        for (let i = 0; i < 160; i++) {
+          const lon = 5.05 + rand() * 1.42;
+          const lat = 49.72 + rand() * 0.78;
+          if (minDistTo(lon, lat, cityCoords) < 0.055) continue;
+          if (minDistTo(lon, lat, roadPts) < 0.032) continue;
+          pts.push({ lon, lat, size: 0.75 + rand() * 0.55, count: rand() > 0.45 ? 2 : 1 });
+        }
+        return pts;
+      })();
+
       // =========================================================================
-      // 2. FULL WESTERN FRONT & CONTINUOUS ARDENNES KEYFRAMES
+      // 2. FRONT-LINE KEYFRAMES
       // =========================================================================
       const FRONT_NORTH_EXT = [
         [3.70, 51.68], [4.18, 51.72], [4.72, 51.75], [5.30, 51.82],
@@ -493,277 +1003,199 @@
         ];
       }
 
-      // Includes real historical troop counts in thousands (Allied vs German committed in Ardennes)
       const FRONT_KEYFRAMES = [
-        { t: 0, alliedTroops: 83, axisTroops: 250, bulgeKm: 0,
+        { t: 0, alliedTroops: 83, axisTroops: 250,
           pts: [[6.25,50.66],[6.27,50.58],[6.29,50.50],[6.31,50.43],[6.32,50.37],[6.29,50.31],[6.25,50.26],[6.22,50.21],[6.19,50.17],[6.17,50.13],[6.16,50.09],[6.15,50.05],[6.15,50.02],[6.16,49.99],[6.17,49.96],[6.19,49.93],[6.22,49.90],[6.25,49.87],[6.29,49.85],[6.33,49.83],[6.37,49.81],[6.40,49.79],[6.42,49.76],[6.43,49.73],[6.43,49.69],[6.42,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 2, alliedTroops: 115, axisTroops: 270, bulgeKm: 18,
+        { t: 2, alliedTroops: 115, axisTroops: 270,
           pts: [[6.25,50.66],[6.26,50.58],[6.24,50.50],[6.20,50.44],[6.16,50.38],[6.10,50.33],[6.12,50.28],[6.10,50.22],[6.04,50.17],[5.98,50.13],[5.96,50.09],[5.97,50.05],[5.99,50.01],[6.00,49.97],[6.03,49.94],[6.07,49.91],[6.11,49.89],[6.16,49.87],[6.21,49.86],[6.26,49.84],[6.32,49.82],[6.38,49.80],[6.41,49.76],[6.43,49.73],[6.43,49.69],[6.42,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 4, alliedTroops: 165, axisTroops: 310, bulgeKm: 42,
+        { t: 4, alliedTroops: 165, axisTroops: 310,
           pts: [[6.25,50.66],[6.24,50.58],[6.19,50.49],[6.10,50.43],[5.95,50.40],[5.85,50.39],[5.95,50.33],[6.04,50.28],[5.85,50.21],[5.77,50.15],[5.76,50.10],[5.79,50.05],[5.80,50.01],[5.79,49.97],[5.82,49.94],[5.88,49.91],[5.94,49.89],[6.01,49.88],[6.08,49.87],[6.16,49.86],[6.24,49.84],[6.33,49.82],[6.40,49.78],[6.42,49.73],[6.42,49.69],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 6, alliedTroops: 220, axisTroops: 345, bulgeKm: 66,
+        { t: 6, alliedTroops: 220, axisTroops: 345,
           pts: [[6.25,50.66],[6.23,50.58],[6.17,50.49],[6.06,50.43],[5.91,50.40],[5.77,50.38],[5.67,50.32],[5.56,50.26],[5.44,50.22],[5.38,50.18],[5.40,50.13],[5.46,50.08],[5.51,50.03],[5.56,49.98],[5.60,49.94],[5.66,49.91],[5.74,49.89],[5.83,49.88],[5.93,49.87],[6.04,49.86],[6.16,49.85],[6.28,49.83],[6.38,49.79],[6.42,49.74],[6.42,49.69],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 7.2, alliedTroops: 265, axisTroops: 365, bulgeKm: 78,
+        { t: 7.2, alliedTroops: 265, axisTroops: 365,
           pts: [[6.25,50.66],[6.23,50.58],[6.17,50.49],[6.05,50.43],[5.90,50.39],[5.76,50.36],[5.63,50.32],[5.48,50.28],[5.34,50.24],[5.22,50.21],[5.19,50.16],[5.28,50.10],[5.37,50.05],[5.46,49.99],[5.54,49.94],[5.62,49.90],[5.71,49.88],[5.81,49.87],[5.92,49.86],[6.03,49.85],[6.15,49.84],[6.27,49.83],[6.38,49.79],[6.42,49.74],[6.42,49.69],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 9.5, alliedTroops: 350, axisTroops: 390, bulgeKm: 95,
+        { t: 9.5, alliedTroops: 350, axisTroops: 390,
           pts: [[6.25,50.66],[6.23,50.58],[6.17,50.49],[6.05,50.43],[5.91,50.39],[5.78,50.35],[5.64,50.31],[5.48,50.27],[5.33,50.24],[5.16,50.23],[5.01,50.22],[5.09,50.15],[5.21,50.09],[5.33,50.04],[5.44,49.99],[5.54,49.94],[5.63,49.90],[5.71,49.88],[5.81,49.86],[5.93,49.85],[6.04,49.85],[6.16,49.84],[6.34,49.81],[6.41,49.76],[6.42,49.70],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 11.5, alliedTroops: 440, axisTroops: 395, bulgeKm: 86,
+        { t: 11.5, alliedTroops: 440, axisTroops: 395,
           pts: [[6.25,50.66],[6.23,50.58],[6.17,50.49],[6.05,50.43],[5.91,50.39],[5.78,50.35],[5.64,50.31],[5.49,50.27],[5.35,50.24],[5.22,50.22],[5.14,50.19],[5.21,50.13],[5.31,50.07],[5.42,50.02],[5.53,49.97],[5.63,49.94],[5.65,50.02],[5.73,50.04],[5.78,49.99],[5.77,49.92],[5.88,49.87],[6.04,49.86],[6.25,49.84],[6.40,49.78],[6.42,49.71],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 16.5, alliedTroops: 520, axisTroops: 380, bulgeKm: 70,
+        { t: 16.5, alliedTroops: 520, axisTroops: 380,
           pts: [[6.25,50.66],[6.23,50.58],[6.17,50.49],[6.06,50.43],[5.92,50.38],[5.79,50.33],[5.66,50.29],[5.52,50.25],[5.40,50.22],[5.33,50.18],[5.31,50.13],[5.36,50.08],[5.43,50.04],[5.51,50.00],[5.58,49.99],[5.62,50.02],[5.67,50.05],[5.75,50.04],[5.80,49.99],[5.82,49.93],[5.92,49.88],[6.06,49.87],[6.26,49.84],[6.40,49.78],[6.42,49.71],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 25, alliedTroops: 590, axisTroops: 320, bulgeKm: 48,
+        { t: 25, alliedTroops: 590, axisTroops: 320,
           pts: [[6.25,50.66],[6.23,50.58],[6.18,50.49],[6.08,50.42],[5.95,50.36],[5.83,50.30],[5.72,50.24],[5.62,50.20],[5.57,50.16],[5.56,50.12],[5.58,50.09],[5.62,50.06],[5.67,50.06],[5.73,50.07],[5.78,50.06],[5.83,50.03],[5.86,50.00],[5.88,49.97],[5.90,49.94],[5.95,49.91],[6.04,49.89],[6.15,49.87],[6.29,49.84],[6.40,49.78],[6.42,49.71],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 32, alliedTroops: 610, axisTroops: 240, bulgeKm: 28,
+        { t: 32, alliedTroops: 610, axisTroops: 240,
           pts: [[6.25,50.66],[6.24,50.58],[6.21,50.49],[6.14,50.42],[6.05,50.35],[5.96,50.29],[5.89,50.23],[5.84,50.18],[5.81,50.14],[5.81,50.11],[5.83,50.08],[5.86,50.05],[5.89,50.02],[5.92,49.99],[5.95,49.96],[5.98,49.93],[6.02,49.91],[6.06,49.89],[6.11,49.88],[6.17,49.86],[6.24,49.85],[6.31,49.83],[6.38,49.80],[6.42,49.75],[6.42,49.70],[6.41,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 39, alliedTroops: 610, axisTroops: 170, bulgeKm: 10,
+        { t: 39, alliedTroops: 610, axisTroops: 170,
           pts: [[6.25,50.66],[6.26,50.58],[6.27,50.50],[6.26,50.43],[6.23,50.36],[6.19,50.31],[6.15,50.26],[6.12,50.21],[6.10,50.16],[6.09,50.12],[6.08,50.08],[6.09,50.04],[6.10,50.00],[6.11,49.97],[6.13,49.94],[6.16,49.91],[6.20,49.89],[6.24,49.87],[6.28,49.85],[6.32,49.83],[6.36,49.81],[6.40,49.79],[6.42,49.76],[6.43,49.73],[6.43,49.69],[6.42,49.65],[6.40,49.61],[6.38,49.57]] },
-        { t: 44, alliedTroops: 610, axisTroops: 115, bulgeKm: 0,
+        { t: 44, alliedTroops: 610, axisTroops: 115,
           pts: [[6.27,50.66],[6.29,50.58],[6.32,50.50],[6.34,50.43],[6.35,50.37],[6.33,50.31],[6.29,50.26],[6.25,50.21],[6.22,50.17],[6.20,50.13],[6.19,50.09],[6.18,50.05],[6.18,50.02],[6.19,49.99],[6.20,49.96],[6.22,49.93],[6.24,49.90],[6.27,49.87],[6.31,49.85],[6.35,49.83],[6.38,49.81],[6.41,49.79],[6.43,49.76],[6.44,49.73],[6.44,49.69],[6.43,49.65],[6.41,49.61],[6.39,49.57]] }
       ];
 
       // =========================================================================
-      // 3. MOVING FORCE STREAMS (TANKS, TROOPS, C-47 TRANSPORTS & FIGHTER-BOMBERS)
-      //    Density & count visually reflect the true magnitude of moving armies!
+      // 3. CURATED CAMPAIGN ARROWS (CLEAN STORYTELLING REPLACING NOISY ICONS)
       // =========================================================================
-      const UNIT_STREAMS = [
-        // --- PRE-BATTLE (Dec 15): Massive German Staging vs Thin Allied Screen ---
-        { type: 'tank', side: 'axis', startT: 0, endT: 2.0, count: 10, speed: 0.08, spread: 0.035, staticStage: true,
-          pts: [[6.45, 50.42], [6.40, 50.26], [6.36, 50.08], [6.45, 49.90]] },
-        { type: 'troop', side: 'axis', startT: 0, endT: 2.0, count: 14, speed: 0.06, spread: 0.04, staticStage: true,
-          pts: [[6.50, 50.48], [6.46, 50.22], [6.44, 49.98], [6.52, 49.78]] },
-        { type: 'troop', side: 'allied', startT: 0, endT: 2.2, count: 4, speed: 0.04, spread: 0.02, staticStage: true,
-          pts: [[6.10, 50.42], [6.02, 50.24], [5.98, 50.04], [6.08, 49.85]] },
-
-        // --- GERMAN BREAKTHROUGH WAVE (Dec 16–24): Massive Panzer & Infantry Surges ---
-        // 6th SS Panzer Army (North — blocked at Elsenborn & halted at La Gleize)
-        { type: 'tank', side: 'axis', startT: 1.3, endT: 8.8, count: 7, speed: 0.24, spread: 0.028, stallAt: [6.8, 8.8],
-          pts: [[6.42, 50.42], [6.18, 50.40], [5.98, 50.40], [5.85, 50.41]] },
-        { type: 'troop', side: 'axis', startT: 1.4, endT: 8.5, count: 8, speed: 0.20, spread: 0.035,
-          pts: [[6.45, 50.36], [6.18, 50.33], [5.95, 50.35]] },
-
-        // 5th Panzer Army (Center — huge wave engulfing St. Vith / Clervaux -> detouring around Bastogne -> Celles!)
-        { type: 'tank', side: 'axis', startT: 1.3, endT: 6.2, count: 9, speed: 0.28, spread: 0.032,
-          pts: [[6.44, 50.14], [6.16, 50.12], [5.96, 50.06], [5.80, 50.03]] },
-        { type: 'troop', side: 'axis', startT: 1.5, endT: 10.2, count: 12, speed: 0.20, spread: 0.045,
-          pts: [[6.46, 50.06], [6.12, 50.04], [5.88, 50.00], [5.68, 50.12], [5.40, 50.18]] },
-
-        // 5th Panzer Bypass NORTH of Bastogne -> Marche -> Celles (Stalls out of fuel Dec 24-25!)
-        { type: 'tank', side: 'axis', startT: 4.5, endT: 11.2, count: 9, speed: 0.26, spread: 0.026, stallAt: [8.8, 11.2],
-          pts: [[5.95, 50.14], [5.78, 50.16], [5.56, 50.20], [5.34, 50.23], [5.03, 50.22]] },
-
-        // 5th Panzer Bypass SOUTH of Bastogne -> Sibret -> St-Hubert
-        { type: 'tank', side: 'axis', startT: 4.8, endT: 10.6, count: 6, speed: 0.24, spread: 0.022, stallAt: [9.0, 10.6],
-          pts: [[6.02, 49.96], [5.84, 49.92], [5.62, 49.92], [5.38, 50.02]] },
-
-        // 7th German Army (Southern Flank Infantry Screen)
-        { type: 'troop', side: 'axis', startT: 1.6, endT: 10.5, count: 8, speed: 0.18, spread: 0.03,
+      const CAMPAIGN_ARROWS = [
+        // Chapter 1–2: German Blitz through the Ardennes
+        { id: '6ss_north', side: 'axis', startT: 1.3, endT: 8.6, width: 3.4, stallAt: [6.8, 8.6], label: '6th SS Panzer',
+          pts: [[6.42, 50.42], [6.22, 50.41], [6.02, 50.40], [5.85, 50.41]] },
+        { id: '5pz_clervaux', side: 'axis', startT: 1.3, endT: 6.2, width: 4.0, label: '5th Panzer',
+          pts: [[6.44, 50.14], [6.18, 50.10], [5.98, 50.05], [5.80, 50.02]] },
+        { id: '5pz_north', side: 'axis', startT: 4.5, endT: 11.2, width: 4.2, stallAt: [8.8, 11.2], label: 'Bypass North → Celles',
+          pts: [[5.95, 50.13], [5.76, 50.17], [5.52, 50.21], [5.28, 50.23], [5.03, 50.22]] },
+        { id: '5pz_south', side: 'axis', startT: 4.8, endT: 10.6, width: 3.2, stallAt: [9.0, 10.6],
+          pts: [[6.02, 49.96], [5.84, 49.91], [5.60, 49.92], [5.38, 50.02]] },
+        { id: '7army_south', side: 'axis', startT: 1.8, endT: 9.8, width: 2.8,
           pts: [[6.45, 49.84], [6.18, 49.87], [5.92, 49.88]] },
 
-        // --- ALLIED EMERGENCY RESPONSE (Dec 17–21): 101st & 82nd Airborne Race In! ---
-        { type: 'troop', side: 'allied', startT: 2.2, endT: 5.5, count: 8, speed: 0.36, spread: 0.022,
-          pts: [[4.30, 49.40], [5.05, 49.72], [5.45, 49.88], [5.70, 49.99]] },
-        { type: 'troop', side: 'allied', startT: 2.3, endT: 6.2, count: 7, speed: 0.34, spread: 0.024,
-          pts: [[4.90, 50.45], [5.48, 50.44], [5.88, 50.42], [6.12, 50.45]] },
+        // Chapter 2: Allied Airborne Race In
+        { id: '101_dash', side: 'allied', startT: 2.1, endT: 5.5, width: 3.6, label: '101st Airborne',
+          pts: [[4.30, 49.42], [5.05, 49.73], [5.46, 49.88], [5.70, 49.99]] },
+        { id: '82_dash', side: 'allied', startT: 2.3, endT: 6.0, width: 3.4, label: '82nd Airborne',
+          pts: [[4.90, 50.45], [5.48, 50.44], [5.88, 50.43], [6.12, 50.45]] },
 
-        // Allied Armor intercepting stalled panzers at Celles / Dinant (Dec 23–27)
-        { type: 'tank', side: 'allied', startT: 8.2, endT: 13.5, count: 6, speed: 0.30, spread: 0.024,
-          pts: [[4.82, 50.42], [4.94, 50.30], [5.04, 50.22], [5.22, 50.22]] },
+        // Chapter 4: Intercept at Celles
+        { id: 'dinant_block', side: 'allied', startT: 8.2, endT: 13.5, width: 3.5,
+          pts: [[4.82, 50.42], [4.93, 50.30], [5.03, 50.23], [5.22, 50.22]] },
 
-        // --- CLEAR SKIES! MASSIVE ALLIED AIR POWER (Dec 23 – Jan 18) ---
-        // C-47 Skytrain Airdrop Streams into Bastogne (Dec 23–27 — ~1,000+ sorties!)
-        { type: 'c47', side: 'allied', startT: 7.9, endT: 12.6, count: 7, speed: 0.44, spread: 0.042, dropAtBastogne: true,
-          pts: [[3.95, 49.25], [4.85, 49.62], [5.717, 50.000], [6.05, 50.14]] },
-        // P-47 / Typhoon Fighter-Bomber Waves hammering exposed German columns (Dec 23 – Jan 20)
-        { type: 'fighter', side: 'allied', startT: 7.9, endT: 32.0, count: 8, speed: 0.62, spread: 0.16,
-          pts: [[4.10, 50.75], [5.05, 50.35], [5.75, 50.12], [6.45, 49.95]] },
-        { type: 'fighter', side: 'allied', startT: 8.4, endT: 28.0, count: 6, speed: 0.58, spread: 0.14,
-          pts: [[4.30, 49.70], [5.25, 49.95], [6.05, 50.20], [6.60, 50.35]] },
+        // Chapter 5: Patton's 90-degree Hook
+        { id: 'patton_relief', side: 'allied', startT: 8.4, endT: 16.0, width: 4.2, label: 'Patton 4th Armored',
+          pts: [[6.12, 49.24], [5.86, 49.64], [5.744, 49.831], [5.691, 49.946], [5.717, 50.000]] },
 
-        // --- PATTON'S THIRD ARMY 90° PIVOT & 4th ARMORED RELIEF (Dec 23–30) ---
-        { type: 'tank', side: 'allied', startT: 8.4, endT: 16.0, count: 9, speed: 0.32, spread: 0.024,
-          pts: [[6.12, 49.22], [5.86, 49.64], [5.744, 49.831], [5.691, 49.946], [5.717, 50.000]] },
-        { type: 'troop', side: 'allied', startT: 9.0, endT: 16.5, count: 9, speed: 0.26, spread: 0.036,
-          pts: [[6.00, 49.45], [5.78, 49.74], [5.70, 49.92], [5.72, 49.99]] },
+        // Chapter 6: Last German Push on Corridor
+        { id: 'axis_corridor', side: 'axis', startT: 13.8, endT: 18.8, width: 3.0,
+          pts: [[5.42, 50.03], [5.58, 49.99], [5.66, 49.97]] },
 
-        // --- LAST GERMAN COUNTER-ASSAULTS ON BASTOGNE CORRIDOR (Dec 29 – Jan 2) ---
-        { type: 'tank', side: 'axis', startT: 13.8, endT: 18.8, count: 5, speed: 0.22, spread: 0.022,
-          pts: [[5.42, 50.03], [5.58, 49.99], [5.65, 49.97]] },
-        { type: 'tank', side: 'axis', startT: 14.0, endT: 18.8, count: 5, speed: 0.22, spread: 0.022,
-          pts: [[5.98, 49.98], [5.86, 49.96], [5.79, 49.96]] },
-
-        // --- MASSIVE ALLIED PINCER COUNTER-OFFENSIVE (Jan 3 – Jan 18: 600k+ Allies!) ---
-        // US 1st Army pushing SOUTH to Houffalize
-        { type: 'tank', side: 'allied', startT: 18.8, endT: 34.5, count: 10, speed: 0.26, spread: 0.045,
+        // Chapter 7: Pincer Counter-Offensive
+        { id: 'us1_pincer', side: 'allied', startT: 18.8, endT: 34.5, width: 4.0, label: 'US 1st Army',
           pts: [[5.78, 50.44], [5.76, 50.31], [5.78, 50.20], [5.79, 50.13]] },
-        { type: 'troop', side: 'allied', startT: 18.8, endT: 35.0, count: 12, speed: 0.22, spread: 0.06,
-          pts: [[5.92, 50.44], [5.86, 50.29], [5.80, 50.14]] },
-        // US 3rd Army + 101st pushing NORTH out of Bastogne through Foy & Noville to Houffalize
-        { type: 'tank', side: 'allied', startT: 19.0, endT: 34.5, count: 9, speed: 0.26, spread: 0.035,
+        { id: 'us3_pincer', side: 'allied', startT: 19.0, endT: 34.5, width: 4.0, label: 'US 3rd Army',
           pts: [[5.71, 49.94], [5.72, 50.00], [5.75, 50.06], [5.79, 50.13]] },
-        { type: 'troop', side: 'allied', startT: 19.0, endT: 35.0, count: 12, speed: 0.22, spread: 0.05,
-          pts: [[5.62, 49.96], [5.71, 50.03], [5.78, 50.12]] },
-        // British XXX Corps clearing western Bulge
-        { type: 'tank', side: 'allied', startT: 19.5, endT: 31.0, count: 7, speed: 0.25, spread: 0.038,
+        { id: 'uk_west', side: 'allied', startT: 19.5, endT: 31.0, width: 3.3,
           pts: [[5.08, 50.26], [5.36, 50.21], [5.58, 50.17], [5.74, 50.13]] },
 
-        // German Retreat out of the Western Bulge (Jan 8 – Jan 28)
-        { type: 'tank', side: 'axis', startT: 22.0, endT: 42.0, count: 5, speed: 0.24, spread: 0.04,
-          pts: [[5.62, 50.16], [5.95, 50.20], [6.28, 50.26], [6.65, 50.32]] },
-        { type: 'troop', side: 'axis', startT: 22.5, endT: 43.0, count: 7, speed: 0.20, spread: 0.05,
-          pts: [[5.72, 50.05], [6.04, 50.04], [6.36, 50.02], [6.72, 50.00]] },
-
-        // --- FINAL ALLIED SWEEP EAST TO GERMANY (Jan 17 – Jan 28) ---
-        { type: 'tank', side: 'allied', startT: 32.5, endT: 44.0, count: 11, speed: 0.27, spread: 0.055,
-          pts: [[5.80, 50.24], [6.04, 50.27], [6.22, 50.30], [6.36, 50.32]] },
-        { type: 'troop', side: 'allied', startT: 32.5, endT: 44.0, count: 14, speed: 0.23, spread: 0.065,
-          pts: [[5.82, 50.08], [6.03, 50.06], [6.20, 50.05], [6.32, 50.04]] }
-      ];
-
-      // Active Combat Clash Pulses (crisp minimalist concentric flashes at key battles)
-      const CLASHES = [
-        { lon: 6.18, lat: 50.45, startT: 1.8, endT: 6.5 }, // Elsenborn Ridge
-        { lon: 6.127, lat: 50.281, startT: 2.0, endT: 6.2 }, // St. Vith
-        { lon: 6.031, lat: 50.055, startT: 1.7, endT: 4.0 }, // Clervaux
-        { lon: 5.764, lat: 50.065, startT: 4.0, endT: 6.2 }, // Noville
-        { lon: 5.717, lat: 50.000, startT: 5.2, endT: 11.2 }, // Bastogne Siege
-        { lon: 5.008, lat: 50.228, startT: 8.8, endT: 11.5 }, // Celles
-        { lon: 5.691, lat: 49.946, startT: 10.6, endT: 13.5 }, // Assenois Breakthrough
-        { lon: 5.749, lat: 50.044, startT: 20.0, endT: 29.0 }, // Foy Assault
-        { lon: 5.789, lat: 50.132, startT: 30.0, endT: 34.5 }, // Houffalize Link-up
-        { lon: 6.127, lat: 50.281, startT: 37.0, endT: 41.0 }  // St. Vith Recapture
+        // Chapter 7–8: German Retreat & Final Allied Sweep
+        { id: 'axis_retreat', side: 'axis', startT: 22.5, endT: 42.5, width: 3.0, label: 'German Retreat',
+          pts: [[5.66, 50.13], [5.98, 50.15], [6.30, 50.18], [6.65, 50.20]] },
+        { id: 'allied_sweep', side: 'allied', startT: 32.5, endT: 44.0, width: 4.0, label: 'To the Rhine',
+          pts: [[5.80, 50.18], [6.04, 50.18], [6.22, 50.19], [6.36, 50.20]] }
       ];
 
       // =========================================================================
-      // 4. NARRATIVE PHASES & SUBTLE DIRECTIONAL GUIDE ARROWS
+      // 4. EIGHT STORY CHAPTERS & FUN FACTS
       // =========================================================================
       const PHASES = [
         {
-          id: 'before', shortLabel: 'Before', startT: 0, endT: 1.5,
-          badge: 'Pre-Battle', title: 'The Strategic Crossroads', shiftTag: '250k GERMANS MASS vs 83k ALLIES',
-          hubStatus: 'ALLIED (7 ROADS)', hubColor: 'text-amber-300',
-          airText: 'STANDBY', airColor: 'text-zinc-400',
-          desc: 'Seven Ardennes highways meet at Bastogne. Hidden east of the border, 250,000+ German troops and 1,400 armored vehicles mass against four thin US divisions—aiming for the Meuse and Antwerp.'
+          id: 'before', shortLabel: 'Crossroads', startT: 0, endT: 1.5,
+          headline: '1 · Crossroads in the Woods',
+          desc: 'Seven Ardennes highways meet at Bastogne, making this quiet Belgian town the lock on Germany’s road to Antwerp.',
+          funFact: 'Hitler codenamed the surprise offensive <em>Wacht am Rhein</em> (“Watch on the Rhine”) specifically so Allied codebreakers would mistake it for a purely defensive plan.'
         },
         {
           id: 'attack', shortLabel: 'Breakthrough', startT: 1.5, endT: 5.0,
-          badge: 'German Offensive', title: 'Panzer Avalanche Under Winter Fog', shiftTag: 'ALLIED PLANES GROUNDED',
-          hubStatus: 'THREATENED', hubColor: 'text-orange-400',
-          airText: 'FOG · GROUNDED', airColor: 'text-zinc-400',
-          desc: 'Dec 16–19: Heavy fog grounds Allied aircraft as 5th & 6th Panzer Armies smash west. Outnumbered stands at Elsenborn, St. Vith, and Clervaux buy time for the 101st Airborne to race into Bastogne.'
+          headline: '2 · Avalanche Under Winter Fog',
+          desc: 'Heavy winter fog grounds Allied aircraft as German panzers smash west, while outnumbered US stands buy hours for the 101st Airborne.',
+          funFact: 'English-speaking German commandos in stolen US jeeps reversed road signs and spread rumors—forcing American MPs to quiz suspicious generals on baseball trivia.'
         },
         {
           id: 'siege', shortLabel: 'Siege', startT: 5.0, endT: 8.0,
-          badge: 'Encirclement', title: 'Bastogne Surrounded — "NUTS!"', shiftTag: 'PANZERS FORCED TO DETOUR',
-          hubStatus: 'ENCIRCLED (HELD)', hubColor: 'text-red-400',
-          airText: 'FOG · GROUNDED', airColor: 'text-zinc-400',
-          desc: 'Dec 20–22: German tank columns split north and south around Bastogne, sealing the town off. Refusing surrender ("NUTS!"), the 101st denies Germany its 7-road hub—choking panzer supply lines.'
+          headline: '3 · Bastogne Surrounded — “NUTS!”',
+          desc: 'German tanks bypass Bastogne to seal the town off, but the encircled 101st refuses to surrender and chokes enemy supply lines.',
+          funFact: 'When Brig. Gen. McAuliffe replied <strong>“NUTS!”</strong> to the German surrender demand, puzzled German officers asked what it meant; the American messenger translated it as <em>“Go to hell!”</em>'
         },
         {
           id: 'peak', shortLabel: 'Skies Clear', startT: 8.0, endT: 10.8,
-          badge: 'Turning Point', title: 'Air Power Returns & Panzers Stall', shiftTag: '5,000+ ALLIED SORTIES',
-          hubStatus: 'AIR-RESUPPLIED', hubColor: 'text-sky-300',
-          airText: 'CLEAR · DOMINANT', airColor: 'text-sky-300',
-          desc: 'Dec 23–25: Skies finally clear. C-47 transports airdrop vital supplies into Bastogne while fighter-bombers pound exposed panzers. At Celles—4 miles from the Meuse—German tanks run dry of fuel.'
+          headline: '4 · Skies Clear & Panzers Run Dry',
+          desc: 'Clear skies unleash Allied air power and C-47 supply drops into Bastogne while German spearheads stall near Celles—four miles from the Meuse.',
+          funFact: 'Patton ordered 250,000 “Weather Prayer” cards printed for clear skies; when the sun broke Dec 23, C-47s dropped color-coded parachutes whose white silk soldiers sewed into snow camo.'
         },
         {
           id: 'relief', shortLabel: 'Relief', startT: 10.8, endT: 14.5,
-          badge: 'Siege Broken', title: 'Patton’s Armor Breaks Through', shiftTag: '4th ARMORED CORRIDOR',
-          hubStatus: 'RELIEVED', hubColor: 'text-[#6eb5ff]',
-          airText: 'CLEAR · DOMINANT', airColor: 'text-sky-300',
-          desc: 'Dec 26–28: Pivoting 90° north from Metz, Patton’s 4th Armored tank columns smash through Assenois into Bastogne—lifting the siege as Allied strength surges past 440,000 troops.'
+          headline: '5 · Patton’s Armor Breaks Through',
+          desc: 'Pivoting 90° north from Metz in 48 hours, Patton’s 4th Armored Division punches through Assenois to lift the siege of Bastogne.',
+          funFact: 'The very first tank into Bastogne was M4 Sherman <em>“Cobra King”</em>—its crew chalked <em>“First in Bastogne”</em> across the hull right after breaking through at 4:50 PM on Dec 26.'
         },
         {
-          id: 'hold', shortLabel: 'Counter-Hold', startT: 14.5, endT: 19.2,
-          badge: 'Attrition', title: 'Final German Counter-Assaults Fail', shiftTag: 'ALLIES SURPASS 500k TROOPS',
-          hubStatus: 'FORTIFIED SALIENT', hubColor: 'text-[#6eb5ff]',
-          airText: 'ALLIED AIR COVER', airColor: 'text-sky-300',
-          desc: 'Dec 29–Jan 2: Hitler throws his last panzer reserves at Bastogne’s narrow corridor. Allied armor and troops hold firm in sub-zero snow while the western tip of the Bulge collapses.'
+          id: 'hold', shortLabel: 'Freeze', startT: 14.5, endT: 19.2,
+          headline: '6 · Holding the Frozen Corridor',
+          desc: 'Hitler throws his last panzer reserves at Bastogne’s narrow lifeline, but Allied defenders hold firm as the western Bulge collapses.',
+          funFact: 'Temperatures plunged to −18°C (0°F); soldiers had to blast foxholes into the frozen Belgian soil with explosives because standard shovels bounced off the ice.'
         },
         {
           id: 'pincer', shortLabel: 'Pincer', startT: 19.2, endT: 33.5,
-          badge: 'Counter-Offensive', title: '600,000 Allied Troops Close the Trap', shiftTag: 'LINK-UP AT HOUFFALIZE',
-          hubStatus: 'LAUNCHPAD', hubColor: 'text-[#6eb5ff]',
-          airText: 'ALLIED AIR COVER', airColor: 'text-sky-300',
-          desc: 'Jan 3–16: Massive Allied tank and infantry waves strike south from US 1st Army and north out of Bastogne with 3rd Army. On Jan 16 both armies meet at Houffalize, severing the Bulge.'
+          headline: '7 · Closing the Trap at Houffalize',
+          desc: 'Over 600,000 Allied troops drive inward from north and south, linking up at Houffalize on Jan 16 to sever the Bulge.',
+          funFact: 'The Battle of the Bulge became the largest and bloodiest single battle fought by the US Army in WWII, with more than 600,000 American troops committed.'
         },
         {
           id: 'after', shortLabel: 'Aftermath', startT: 33.5, endT: 44.1,
-          badge: 'After the Battle', title: 'Front Restored — Road to the Rhine', shiftTag: 'GERMAN RESERVES SHATTERED',
-          hubStatus: 'SECURED (ALLIED)', hubColor: 'text-emerald-400',
-          airText: 'FULL SUPERIORITY', airColor: 'text-emerald-400',
-          desc: 'Jan 17–28: Depleted German columns retreat east across the border as Allied armies retake St. Vith and restore the Dec 15 front. Germany’s last Western reserve is spent—the Rhine lies open.'
+          headline: '8 · Front Restored, Rhine Open',
+          desc: 'German columns retreat east across the border as Allies recapture St. Vith and restore the Dec 15 front line.',
+          funFact: 'Germany burned through its last strategic tank and fuel reserves in the Ardennes—leaving the road across the Rhine wide open just weeks later.'
         }
       ];
 
-      const GUIDE_ARROWS = [
-        { startT: 0, endT: 10.5, side: 'euro_intent', label: 'GERMAN GOAL: SPLIT ALLIES AT ANTWERP',
-          pts: [[6.45, 50.15], [5.717, 50.000], [4.95, 50.35], [4.42, 51.18]] },
-        { startT: 0, endT: 2.2, side: 'intent', label: 'GERMAN GOAL: MEUSE → ANTWERP',
-          pts: [[6.35, 50.08], [5.717, 50.000], [5.25, 50.22], [4.86, 50.45]] },
-        { startT: 8.5, endT: 15.5, side: 'euro_allied', label: 'PATTON 90° PIVOT NORTH',
-          pts: [[6.18, 49.12], [5.95, 49.48], [5.76, 49.94]] }
-      ];
-
       // =========================================================================
-      // 5. STATE & DOM REFERENCES
+      // 5. STATE, DOM & PAPER / HATCHING PATTERNS
       // =========================================================================
       const canvas = document.getElementById('mapCanvas');
       const ctx = canvas.getContext('2d');
 
       const ui = {
         dateDisplay: document.getElementById('dateDisplay'),
-        phaseBadge: document.getElementById('phaseBadge'),
+        weatherPill: document.getElementById('weatherPill'),
         alliedTroops: document.getElementById('alliedTroops'),
         axisTroops: document.getElementById('axisTroops'),
         alliedBar: document.getElementById('alliedBar'),
         axisBar: document.getElementById('axisBar'),
-        airStatus: document.getElementById('airStatus'),
-        hubStatus: document.getElementById('hubStatus'),
-        bulgeDepth: document.getElementById('bulgeDepth'),
-        skyBanner: document.getElementById('skyBanner'),
-        eventTitle: document.getElementById('eventTitle'),
-        eventShiftTag: document.getElementById('eventShiftTag'),
-        eventDesc: document.getElementById('eventDesc'),
-        timeSlider: document.getElementById('timeSlider'),
+        btnViewEurope: document.getElementById('btnViewEurope'),
+        btnViewFull: document.getElementById('btnViewFull'),
+        btnViewZoom: document.getElementById('btnViewZoom'),
+        btnKey: document.getElementById('btnKey'),
+        mapKeyPopover: document.getElementById('mapKeyPopover'),
+        storyTitle: document.getElementById('storyTitle'),
+        storyDesc: document.getElementById('storyDesc'),
+        btnFunFact: document.getElementById('btnFunFact'),
+        funFactDrawer: document.getElementById('funFactDrawer'),
         btnPlayPause: document.getElementById('btnPlayPause'),
         iconPlay: document.getElementById('iconPlay'),
         iconPause: document.getElementById('iconPause'),
         btnPrev: document.getElementById('btnPrev'),
         btnNext: document.getElementById('btnNext'),
         btnSpeed: document.getElementById('btnSpeed'),
-        btnReplay: document.getElementById('btnReplay'),
-        btnViewEurope: document.getElementById('btnViewEurope'),
-        btnViewFull: document.getElementById('btnViewFull'),
-        btnViewZoom: document.getElementById('btnViewZoom'),
+        timeSlider: document.getElementById('timeSlider'),
+        milestoneDots: document.getElementById('milestoneDots'),
         btnZoomIn: document.getElementById('btnZoomIn'),
         btnZoomOut: document.getElementById('btnZoomOut'),
-        btnToggleUnits: document.getElementById('btnToggleUnits'),
-        btnToggleRoads: document.getElementById('btnToggleRoads'),
-        btnToggleRef: document.getElementById('btnToggleRef'),
-        btnToggleSat: document.getElementById('btnToggleSat'),
-        satAttribution: document.getElementById('satAttribution'),
-        phaseButtons: document.getElementById('phaseButtons'),
         tooltip: document.getElementById('mapTooltip'),
         ttTitle: document.getElementById('ttTitle'),
         ttRole: document.getElementById('ttRole'),
-        ttDesc: document.getElementById('ttDesc')
+        fieldNote: document.getElementById('fieldNote'),
+        fnTag: document.getElementById('fnTag'),
+        fnTitle: document.getElementById('fnTitle'),
+        fnRole: document.getElementById('fnRole'),
+        fnDesc: document.getElementById('fnDesc'),
+        btnCloseNote: document.getElementById('btnCloseNote')
       };
 
       const VIEW_PRESETS = {
-        europe: { lon: 4.85, lat: 49.95, zoom: 0.23 },
+        europe: { lon: 4.85, lat: 49.95, zoom: 0.24 },
         full:   { lon: 5.62, lat: 50.10, zoom: 1.00 },
-        zoom:   { lon: 5.72, lat: 50.005, zoom: 3.25 }
+        zoom:   { lon: 5.72, lat: 50.005, zoom: 3.15 }
       };
 
+      // Support ?t=7.2 URL parameter for direct chapter/moment linking
+      const urlParams = new URLSearchParams(window.location.search);
+      const tParam = urlParams.get('t');
+      const hasExplicitT = tParam !== null && !Number.isNaN(parseFloat(tParam));
+      const initialT = hasExplicitT ? Math.max(0, Math.min(44, parseFloat(tParam))) : 0;
+      const initialPlay = hasExplicitT ? (urlParams.get('play') === '1') : true;
+
       const state = {
-        t: 0,
-        playing: true,
+        t: initialT,
+        playing: initialPlay,
         speedIdx: 1,
         speeds: [0.5, 1, 2],
-        showUnits: true,
-        showRoads: true,
-        showDec15Ref: true,
-        showSat: true,
+        funFactOpen: false,
+        keyOpen: false,
         viewPreset: 'full',
         camLon: VIEW_PRESETS.full.lon,
         camLat: VIEW_PRESETS.full.lat,
@@ -772,7 +1204,9 @@
         targetLat: VIEW_PRESETS.full.lat,
         targetZoom: VIEW_PRESETS.full.zoom,
         animClock: 0,
-        hoveredCity: null,
+        hoveredTarget: null,
+        pinnedTarget: null,
+        nutsBounds: null,
         dragging: false,
         dragMoved: false,
         dragStartX: 0,
@@ -784,18 +1218,63 @@
         dpr: 1
       };
 
-      const phaseBtnEls = [];
-      PHASES.forEach((p) => {
-        const btn = document.createElement('button');
-        btn.className = 'px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/10';
-        btn.textContent = p.shortLabel;
-        btn.addEventListener('click', () => {
+      // Build subtle paper-grain & 45-deg Bulge hatch offscreen patterns once
+      const paperPattern = (() => {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const pctx = c.getContext('2d');
+        let s = 4242;
+        const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        for (let i = 0; i < 900; i++) {
+          const x = Math.floor(r() * 128);
+          const y = Math.floor(r() * 128);
+          pctx.fillStyle = r() > 0.5 ? 'rgba(36, 31, 24, 0.025)' : 'rgba(255, 255, 255, 0.035)';
+          pctx.fillRect(x, y, 1, 1);
+        }
+        return ctx.createPattern(c, 'repeat');
+      })();
+
+      const hatchPattern = (() => {
+        const c = document.createElement('canvas');
+        c.width = 10; c.height = 10;
+        const hctx = c.getContext('2d');
+        hctx.strokeStyle = 'rgba(189, 58, 50, 0.22)';
+        hctx.lineWidth = 1;
+        hctx.beginPath();
+        hctx.moveTo(-2, 10); hctx.lineTo(10, -2);
+        hctx.moveTo(0, 12); hctx.lineTo(12, 0);
+        hctx.stroke();
+        return ctx.createPattern(c, 'repeat');
+      })();
+
+      // Build 8 clickable chapter milestone dots on the scrubber
+      const milestoneEls = [];
+      PHASES.forEach((p, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'milestone-dot';
+        dot.style.left = `${(p.startT / 44) * 100}%`;
+        dot.title = `${p.headline}`;
+        dot.setAttribute('aria-label', p.headline);
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
           state.t = p.startT + 0.05;
           updateHUD();
         });
-        ui.phaseButtons.appendChild(btn);
-        phaseBtnEls.push(btn);
+        ui.milestoneDots.appendChild(dot);
+        milestoneEls.push(dot);
       });
+
+      // Snow particles & supply parachute pool
+      const SNOWFLAKES = Array.from({ length: 42 }, (_, i) => ({
+        rx: ((i * 73 + 19) % 100) / 100,
+        ry: ((i * 41 + 7) % 100) / 100,
+        speed: 0.025 + ((i * 17) % 10) * 0.004,
+        drift: ((i % 7) - 3) * 0.008,
+        r: 1.1 + (i % 3) * 0.6
+      }));
+
+      const CHUTE_COLORS = ['#BD3A32', '#D49421', '#295CA8', '#4A8B64'];
 
       // =========================================================================
       // 6. MATH & PROJECTION HELPERS
@@ -807,22 +1286,28 @@
         return u * u * (3 - 2 * u);
       }
 
+      function getLayoutPads() {
+        const mobile = state.width < 680;
+        return {
+          padX: mobile ? 18 : 48,
+          padTop: mobile ? 104 : 72,
+          padBottom: mobile ? 150 : 155
+        };
+      }
+
       function getCurrentScale() {
         const spanLonKm = 1.92 * COS_LAT;
         const spanLatKm = 1.14;
-        const padX = state.width < 520 ? 24 : 56;
-        const padTop = 36;
-        const padBottom = 86;
+        const { padX, padTop, padBottom } = getLayoutPads();
         const availW = Math.max(180, state.width - padX * 2);
-        const availH = Math.max(180, state.height - padTop - padBottom);
+        const availH = Math.max(160, state.height - padTop - padBottom);
         return Math.min(availW / spanLonKm, availH / spanLatKm) * state.camZoom;
       }
 
       function project(lon, lat) {
         const scale = getCurrentScale();
-        const padTop = 36;
-        const padBottom = 86;
-        const availH = Math.max(180, state.height - padTop - padBottom);
+        const { padTop, padBottom } = getLayoutPads();
+        const availH = Math.max(160, state.height - padTop - padBottom);
         const cx = state.width * 0.5;
         const cy = padTop + availH * 0.48;
         return [
@@ -831,7 +1316,6 @@
         ];
       }
 
-      // Sample a geographic polyline at fraction u (0..1) -> { lon, lat, px, py, angle }
       function samplePolyline(geoPts, u) {
         const pxPts = geoPts.map(p => project(p[0], p[1]));
         let total = 0;
@@ -846,10 +1330,11 @@
         for (let i = 0; i < lens.length; i++) {
           if (acc + lens[i] >= target || i === lens.length - 1) {
             const f = lens[i] > 0.001 ? clamp((target - acc) / lens[i], 0, 1) : 0;
-            const px = lerp(pxPts[i][0], pxPts[i + 1][0], f);
-            const py = lerp(pxPts[i][1], pxPts[i + 1][1], f);
-            const angle = Math.atan2(pxPts[i + 1][1] - pxPts[i][1], pxPts[i + 1][0] - pxPts[i][0]);
-            return { px, py, angle };
+            return {
+              px: lerp(pxPts[i][0], pxPts[i + 1][0], f),
+              py: lerp(pxPts[i][1], pxPts[i + 1][1], f),
+              angle: Math.atan2(pxPts[i + 1][1] - pxPts[i][1], pxPts[i + 1][0] - pxPts[i][0])
+            };
           }
           acc += lens[i];
         }
@@ -868,8 +1353,7 @@
         return {
           pts: a.pts.map((p, idx) => [lerp(p[0], b.pts[idx][0], u), lerp(p[1], b.pts[idx][1], u)]),
           alliedTroops: lerp(a.alliedTroops, b.alliedTroops, u),
-          axisTroops: lerp(a.axisTroops, b.axisTroops, u),
-          bulgeKm: lerp(a.bulgeKm, b.bulgeKm, u)
+          axisTroops: lerp(a.axisTroops, b.axisTroops, u)
         };
       }
 
@@ -890,9 +1374,10 @@
         return `JAN ${String(dayOffset - 16).padStart(2, '0')}, 1945`;
       }
 
-      function traceSmoothPath(pxPts, close = false) {
+      function traceSmoothPath(pxPts, close = false, skipMove = false) {
         if (pxPts.length < 2) return;
-        ctx.moveTo(pxPts[0][0], pxPts[0][1]);
+        if (skipMove) ctx.lineTo(pxPts[0][0], pxPts[0][1]);
+        else ctx.moveTo(pxPts[0][0], pxPts[0][1]);
         for (let i = 1; i < pxPts.length - 1; i++) {
           const xc = (pxPts[i][0] + pxPts[i + 1][0]) * 0.5;
           const yc = (pxPts[i][1] + pxPts[i + 1][1]) * 0.5;
@@ -923,297 +1408,141 @@
         ]);
       }
 
-      // =========================================================================
-      // 7. MINIMALIST VECTOR FORCE ICONS (TANKS, TROOPS, PLANES)
-      // =========================================================================
-      function drawTankIcon(x, y, angle, side, scale, stalled) {
-        const fill = side === 'axis' ? (stalled ? '#f59e0b' : '#ff544a') : '#60b0ff';
-        const glow = side === 'axis' ? 'rgba(255, 69, 58, 0.75)' : 'rgba(77, 163, 255, 0.75)';
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.scale(scale, scale);
-
-        ctx.shadowColor = glow;
-        ctx.shadowBlur = stalled ? 4 : 8;
-        ctx.fillStyle = fill;
-
-        // Tracks / hull
-        ctx.beginPath();
-        ctx.roundRect(-6.5, -4, 11.5, 8, 1.8);
-        ctx.fill();
-
-        // Dark hull inner accent for crisp silhouette readability
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = 'rgba(5, 6, 8, 0.45)';
-        ctx.fillRect(-4.5, -2.3, 7.5, 4.6);
-
-        // Turret + Gun Barrel pointing forward (+x)
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-0.5, 0, 2.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = fill;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(0.8, 0);
-        ctx.lineTo(8.5, 0);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      function drawTroopIcon(x, y, angle, side, scale) {
-        const fill = side === 'axis' ? '#ff6961' : '#7cc0ff';
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.scale(scale, scale);
-
-        // Crisp minimalist 3-unit advancing wedge / chevron formation
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        ctx.moveTo(4.8, 0);
-        ctx.lineTo(-2.5, -3.8);
-        ctx.lineTo(-0.8, 0);
-        ctx.lineTo(-2.5, 3.8);
-        ctx.closePath();
-        ctx.fill();
-
-        // Subtle second trailing rank dot
-        ctx.globalAlpha *= 0.65;
-        ctx.beginPath();
-        ctx.arc(-4.2, -1.8, 1.15, 0, Math.PI * 2);
-        ctx.arc(-4.2, 1.8, 1.15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawPlaneIcon(x, y, angle, isTransport, scale) {
-        const col = isTransport ? '#e0f2fe' : '#60b0ff';
-        const glow = isTransport ? 'rgba(186, 230, 253, 0.85)' : 'rgba(96, 176, 255, 0.85)';
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.scale(scale, scale);
-
-        // Subtle contrail behind aircraft
-        const trailLen = isTransport ? 26 : 34;
-        const grad = ctx.createLinearGradient(-5, 0, -5 - trailLen, 0);
-        grad.addColorStop(0, isTransport ? 'rgba(224, 242, 254, 0.55)' : 'rgba(96, 176, 255, 0.5)');
-        grad.addColorStop(1, 'rgba(224, 242, 254, 0)');
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = isTransport ? 1.5 : 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-5, 0);
-        ctx.lineTo(-5 - trailLen, 0);
-        ctx.stroke();
-
-        // Sleek aircraft silhouette
-        ctx.fillStyle = col;
-        ctx.shadowColor = glow;
-        ctx.shadowBlur = 9;
-        const wingSpan = isTransport ? 8.5 : 6.8;
-        ctx.beginPath();
-        ctx.moveTo(7.5, 0);               // Nose
-        ctx.lineTo(1.5, -1.3);
-        ctx.lineTo(-1.2, -wingSpan);      // Left wingtip
-        ctx.lineTo(-2.8, -wingSpan + 0.6);
-        ctx.lineTo(-1.2, -1.2);
-        ctx.lineTo(-5.8, -0.9);
-        ctx.lineTo(-7.2, -3.2);           // Tail left
-        ctx.lineTo(-8.2, -3.0);
-        ctx.lineTo(-7.2, 0);
-        ctx.lineTo(-8.2, 3.0);            // Tail right
-        ctx.lineTo(-7.2, 3.2);
-        ctx.lineTo(-5.8, 0.9);
-        ctx.lineTo(-1.2, 1.2);
-        ctx.lineTo(-2.8, wingSpan - 0.6);
-        ctx.lineTo(-1.2, wingSpan);       // Right wingtip
-        ctx.lineTo(1.5, 1.3);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 8. RENDERING LAYERS
-      // =========================================================================
-      // ---- Satellite tiles (EOX Sentinel-2 cloudless, Web Mercator XYZ) ----
-      const SAT_URL = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/${z}/${y}/${x}.jpg`;
-      const tileCache = new Map();
-      function getTile(z, x, y) {
-        const key = z + '/' + x + '/' + y;
-        let t = tileCache.get(key);
-        if (!t) {
-          const img = new Image();
-          t = { img, ok: false, failed: false };
-          img.onload = () => { t.ok = true; };
-          img.onerror = () => { t.failed = true; };
-          img.src = SAT_URL(z, x, y);
-          tileCache.set(key, t);
-          if (tileCache.size > 600) {
-            const firstKey = tileCache.keys().next().value;
-            tileCache.delete(firstKey);
+      // Label collision helper
+      function canPlaceBox(boxes, x, y, w, h, pad = 6) {
+        for (let i = 0; i < boxes.length; i++) {
+          const b = boxes[i];
+          if (x - pad < b.x + b.w && x + w + pad > b.x && y - pad < b.y + b.h && y + h + pad > b.y) {
+            return false;
           }
         }
-        return t;
+        boxes.push({ x, y, w, h });
+        return true;
       }
-      function lonToTileX(lon, n) { return (lon + 180) / 360 * n; }
-      function latToTileY(lat, n) {
-        const r = lat * Math.PI / 180;
-        return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
-      }
-      function tileYToLat(y, n) { return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI; }
-      function tileXToLon(x, n) { return x / n * 360 - 180; }
 
-      function drawSatelliteTiles() {
-        const scale = getCurrentScale();
-        const padTop = 36, padBottom = 86;
-        const availH = Math.max(180, state.height - padTop - padBottom);
-        const cx = state.width * 0.5;
-        const cy = padTop + availH * 0.48;
-        const z = clamp(Math.round(Math.log2(COS_LAT * scale * state.dpr * 360 / 256)), 3, 13);
-        const n = Math.pow(2, z);
-        const lonW = state.camLon + (0 - cx) / (COS_LAT * scale);
-        const lonE = state.camLon + (state.width - cx) / (COS_LAT * scale);
-        const latN = clamp(state.camLat - (0 - cy) / scale, -84, 84);
-        const latS = clamp(state.camLat - (state.height - cy) / scale, -84, 84);
-        const x0 = Math.floor(lonToTileX(lonW, n)), x1 = Math.floor(lonToTileX(lonE, n));
-        const y0 = Math.floor(latToTileY(latN, n)), y1 = Math.floor(latToTileY(latS, n));
-        if ((x1 - x0 + 1) * (y1 - y0 + 1) > 400) return;
-
-        ctx.save();
-        ctx.imageSmoothingEnabled = true;
-        for (let ty = y0; ty <= y1; ty++) {
-          for (let tx = x0; tx <= x1; tx++) {
-            if (tx < 0 || ty < 0 || tx >= n || ty >= n) continue;
-            const [px0, py0] = project(tileXToLon(tx, n), tileYToLat(ty, n));
-            const [px1, py1] = project(tileXToLon(tx + 1, n), tileYToLat(ty + 1, n));
-            const dw = px1 - px0 + 0.6, dh = py1 - py0 + 0.6;
-            const t = getTile(z, tx, ty);
-            if (t.ok) {
-              ctx.drawImage(t.img, px0, py0, dw, dh);
-              continue;
-            }
-            // Fallback: crop from a loaded ancestor tile
-            for (let up = 1; up <= 4 && z - up >= 0; up++) {
-              const f = 1 << up;
-              const ax = Math.floor(tx / f), ay = Math.floor(ty / f);
-              const a = tileCache.get((z - up) + '/' + ax + '/' + ay);
-              if (a && a.ok) {
-                const sw = 256 / f;
-                ctx.drawImage(a.img, (tx - ax * f) * sw, (ty - ay * f) * sw, sw, sw, px0, py0, dw, dh);
-                break;
-              }
-            }
-          }
-        }
-        ctx.restore();
-        // Dark veil keeps the minimal black aesthetic
-        ctx.fillStyle = 'rgba(2, 3, 6, 0.52)';
+      // =========================================================================
+      // 7. ILLUSTRATED WINTER ATLAS RENDERING LAYERS
+      // =========================================================================
+      function drawPaperAndTopography() {
+        // Sea wash + paper landmass
+        ctx.fillStyle = state.camZoom < 0.75 ? '#C9DAE4' : '#F3EEE4';
         ctx.fillRect(0, 0, state.width, state.height);
-      }
-
-      function drawBackgroundGrid() {
-        ctx.fillStyle = '#040507';
-        ctx.fillRect(0, 0, state.width, state.height);
-        if (state.showSat) drawSatelliteTiles();
-
-        const step = state.camZoom < 0.45 ? 1.0 : 0.25;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.028)';
-        ctx.lineWidth = 1;
-        for (let lon = -4; lon <= 14; lon += step) {
-          const [x1, y1] = project(lon, 45.0);
-          if (x1 < -10 || x1 > state.width + 10) continue;
-          const [, y2] = project(lon, 55.0);
-          ctx.beginPath();
-          ctx.moveTo(x1, Math.max(0, y2));
-          ctx.lineTo(x1, Math.min(state.height, y1));
-          ctx.stroke();
-        }
-        for (let lat = 46; lat <= 54; lat += step) {
-          const [x1, y1] = project(-4.0, lat);
-          if (y1 < -10 || y1 > state.height + 10) continue;
-          const [x2] = project(14.0, lat);
-          ctx.beginPath();
-          ctx.moveTo(Math.max(0, x1), y1);
-          ctx.lineTo(Math.min(state.width, x2), y1);
-          ctx.stroke();
-        }
-        ctx.restore();
 
         ctx.save();
         ctx.beginPath();
         tracePolygon(MAINLAND_LAND_POLY);
-        ctx.fillStyle = state.showSat ? 'rgba(8, 10, 15, 0.0)' : '#080a0f';
+        ctx.fillStyle = '#F3EEE4';
         ctx.fill();
 
-        if (state.camZoom < 0.7) {
+        if (state.camZoom < 0.75) {
           ctx.beginPath();
           tracePolygon(UK_LAND_POLY);
-          ctx.fillStyle = state.showSat ? 'rgba(9, 13, 22, 0.0)' : '#090d16';
+          ctx.fillStyle = '#EAE4D8';
           ctx.fill();
-          ctx.fillStyle = 'rgba(56, 139, 253, 0.075)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = 'rgba(116, 145, 165, 0.55)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         }
         ctx.restore();
+
+        // Subtle topographic plateau contours in Ardennes
+        const topoVis = smoothstep(0.35, 0.72, state.camZoom);
+        if (topoVis > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = topoVis;
+          const colors = ['#EAE2D3', '#E3DAC8', '#DDD2BE'];
+          ELEVATION_RINGS.forEach((ring, idx) => {
+            const px = ring.map(p => project(p[0], p[1]));
+            ctx.beginPath();
+            traceSmoothPath([...px, px[0]], true);
+            ctx.fillStyle = colors[idx];
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(130, 118, 98, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Paper-grain overlay
+        if (paperPattern) {
+          ctx.save();
+          ctx.fillStyle = paperPattern;
+          ctx.fillRect(0, 0, state.width, state.height);
+          ctx.restore();
+        }
       }
 
       function drawTerritoryFills(fullFrontPts) {
         const pxPts = fullFrontPts.map(p => project(p[0], p[1]));
         const first = pxPts[0];
         const last = pxPts[pxPts.length - 1];
-        const pad = 400;
+        const pad = 450;
+
+        const refFull = getFullFrontPts(FRONT_KEYFRAMES[0].pts, 0);
+        const refPx = refFull.map(p => project(p[0], p[1]));
+        const rFirst = refPx[0];
+        const rLast = refPx[refPx.length - 1];
 
         ctx.save();
         ctx.beginPath();
         tracePolygon(MAINLAND_LAND_POLY);
         ctx.clip();
 
-        // Allied Territory
+        // Allied Territory (west of front)
         ctx.beginPath();
         ctx.moveTo(-pad, -pad);
         ctx.lineTo(first[0], -pad);
         ctx.lineTo(first[0], first[1]);
-        traceSmoothPath(pxPts);
+        traceSmoothPath(pxPts, false, true);
         ctx.lineTo(last[0], state.height + pad);
         ctx.lineTo(-pad, state.height + pad);
         ctx.closePath();
-
-        const allyGrad = ctx.createLinearGradient(0, 0, state.width * 0.75, 0);
-        allyGrad.addColorStop(0, 'rgba(37, 99, 235, 0.06)');
-        allyGrad.addColorStop(1, 'rgba(77, 163, 255, 0.135)');
-        ctx.fillStyle = allyGrad;
+        ctx.fillStyle = 'rgba(41, 92, 168, 0.10)';
         ctx.fill();
 
-        // German Territory
+        // German Territory (east of front)
         ctx.beginPath();
         ctx.moveTo(state.width + pad, -pad);
         ctx.lineTo(first[0], -pad);
         ctx.lineTo(first[0], first[1]);
-        traceSmoothPath(pxPts);
+        traceSmoothPath(pxPts, false, true);
         ctx.lineTo(last[0], state.height + pad);
         ctx.lineTo(state.width + pad, state.height + pad);
         ctx.closePath();
-
-        const axisGrad = ctx.createLinearGradient(state.width * 0.35, 0, state.width, 0);
-        axisGrad.addColorStop(0, 'rgba(255, 69, 58, 0.19)');
-        axisGrad.addColorStop(1, 'rgba(220, 38, 38, 0.09)');
-        ctx.fillStyle = axisGrad;
+        ctx.fillStyle = 'rgba(189, 58, 50, 0.11)';
         ctx.fill();
 
+        // Diagonal cartographic hatching clipped strictly to territory gained west of Dec 15 front
+        if (state.t > 0.4 && hatchPattern) {
+          ctx.save();
+          // Clip to German side of current front (already current path!)
+          ctx.clip();
+          // Intersect with Allied side of Dec 15 front
+          ctx.beginPath();
+          ctx.moveTo(-pad, -pad);
+          ctx.lineTo(rFirst[0], -pad);
+          ctx.lineTo(rFirst[0], rFirst[1]);
+          traceSmoothPath(refPx, false, true);
+          ctx.lineTo(rLast[0], state.height + pad);
+          ctx.lineTo(-pad, state.height + pad);
+          ctx.closePath();
+          ctx.clip();
+
+          ctx.fillStyle = 'rgba(189, 58, 50, 0.08)';
+          ctx.fillRect(0, 0, state.width, state.height);
+          ctx.fillStyle = hatchPattern;
+          ctx.fillRect(0, 0, state.width, state.height);
+          ctx.restore();
+        }
+
+        // Neutral Switzerland
         if (state.camZoom < 0.75) {
           ctx.beginPath();
           tracePolygon(SWITZERLAND_POLY);
-          ctx.fillStyle = '#07080b';
+          ctx.fillStyle = '#EAE4D8';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.strokeStyle = 'rgba(36, 31, 24, 0.18)';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -1226,29 +1555,27 @@
           ctx.globalAlpha = siegeAlpha;
           ctx.beginPath();
           traceSmoothPath([...pocketPx, pocketPx[0]], true);
-          ctx.fillStyle = '#070b14';
+          ctx.fillStyle = '#F3EEE4';
           ctx.fill();
-          ctx.fillStyle = 'rgba(77, 163, 255, 0.34)';
+          ctx.fillStyle = 'rgba(41, 92, 168, 0.24)';
           ctx.fill();
 
-          ctx.strokeStyle = 'rgba(255, 69, 58, 0.78)';
-          ctx.lineWidth = Math.max(1.3, 2 * Math.min(1, state.camZoom));
+          ctx.strokeStyle = 'rgba(189, 58, 50, 0.80)';
+          ctx.lineWidth = 2.0;
           ctx.setLineDash([5, 5]);
-          ctx.lineDashOffset = -state.animClock * 18;
+          ctx.lineDashOffset = -state.animClock * 16;
           ctx.stroke();
 
           ctx.setLineDash([]);
-          ctx.strokeStyle = '#60b0ff';
-          ctx.lineWidth = Math.max(1.5, 2.2 * Math.min(1, state.camZoom));
-          ctx.shadowColor = 'rgba(77, 163, 255, 0.85)';
-          ctx.shadowBlur = 10;
+          ctx.strokeStyle = '#295CA8';
+          ctx.lineWidth = 2.0;
           ctx.stroke();
           ctx.restore();
         }
 
         ctx.restore();
 
-        // Crisp Mainland Coastline
+        // Mainland Coastline
         if (state.camZoom < 0.85) {
           const coastAlpha = 1 - smoothstep(0.55, 0.85, state.camZoom);
           const coastPx = MAINLAND_COAST.map(p => project(p[0], p[1]));
@@ -1256,21 +1583,50 @@
           ctx.globalAlpha = coastAlpha;
           ctx.beginPath();
           traceSmoothPath(coastPx);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = 'rgba(116, 145, 165, 0.65)';
+          ctx.lineWidth = 1.3;
           ctx.stroke();
           ctx.restore();
         }
       }
 
-      function drawGeography() {
+      function drawForestClusters() {
+        const forestVis = smoothstep(0.48, 0.88, state.camZoom) * (1 - smoothstep(2.4, 3.6, state.camZoom)) * 0.55;
+        if (forestVis <= 0.02) return;
+
+        ctx.save();
+        ctx.globalAlpha = forestVis;
+        ctx.fillStyle = '#8F9E84';
+        const sBase = clamp(state.camZoom * 4.5, 3.2, 6.2);
+
+        for (let i = 0; i < PINE_CLUSTERS.length; i++) {
+          const t = PINE_CLUSTERS[i];
+          const [x, y] = project(t.lon, t.lat);
+          if (x < -15 || x > state.width + 15 || y < -15 || y > state.height + 15) continue;
+          const s = sBase * t.size;
+          for (let c = 0; c < t.count; c++) {
+            const ox = c === 1 ? s * 1.15 : 0;
+            const oy = c === 1 ? s * 0.45 : 0;
+            ctx.beginPath();
+            ctx.moveTo(x + ox, y + oy - s * 1.45);
+            ctx.lineTo(x + ox - s * 0.75, y + oy + s * 0.35);
+            ctx.lineTo(x + ox + s * 0.75, y + oy + s * 0.35);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawGeography(placedBoxes) {
         const euroVis = 1 - smoothstep(0.42, 0.72, state.camZoom);
         const ardennesVis = smoothstep(0.45, 0.75, state.camZoom);
 
+        // Borders
         ctx.save();
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 5]);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.strokeStyle = 'rgba(36, 31, 24, 0.16)';
         ARDENNES_BORDERS.forEach(line => {
           const px = line.map(p => project(p[0], p[1]));
           ctx.beginPath();
@@ -1279,7 +1635,7 @@
         });
         if (euroVis > 0.02) {
           ctx.globalAlpha = euroVis;
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+          ctx.strokeStyle = 'rgba(36, 31, 24, 0.19)';
           EUROPE_BORDERS.forEach(line => {
             const px = line.map(p => project(p[0], p[1]));
             ctx.beginPath();
@@ -1297,103 +1653,57 @@
           if (riv.euroOnly) ctx.globalAlpha = euroVis;
           ctx.beginPath();
           traceSmoothPath(px);
-          ctx.strokeStyle = riv.major ? 'rgba(96, 165, 250, 0.34)' : 'rgba(96, 165, 250, 0.15)';
-          ctx.lineWidth = riv.major ? (riv.name === 'RHINE RIVER' ? 2.4 : 2.1) : 1.2;
+          ctx.strokeStyle = riv.major ? '#92B1C4' : 'rgba(146, 177, 196, 0.58)';
+          ctx.lineWidth = riv.major ? 2.2 : 1.25;
           ctx.lineCap = 'round';
           ctx.stroke();
 
           if (riv.major && riv.labelPt) {
-            const showLabel = riv.euroOnly ? euroVis > 0.25 : ardennesVis > 0.35;
+            const showLabel = riv.euroOnly ? euroVis > 0.35 : ardennesVis > 0.45;
             if (showLabel) {
               const [lx, ly] = project(riv.labelPt[0], riv.labelPt[1]);
-              ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
-              ctx.fillStyle = 'rgba(147, 197, 253, 0.62)';
+              ctx.font = 'italic 500 11px Fraunces, Georgia, serif';
+              ctx.fillStyle = '#4B6E84';
               ctx.save();
               ctx.translate(lx, ly);
               ctx.rotate(riv.labelAngle || 0);
-              ctx.fillText(riv.name, 0, -5);
+              ctx.fillText(riv.name, 0, -4);
               ctx.restore();
             }
           }
           ctx.restore();
         });
 
-        // Europe Front Context Labels + Ardennes Focus Bracket
-        if (euroVis > 0.05) {
+        // Subtle Europe Country Labels + Ardennes Box
+        if (euroVis > 0.08) {
           ctx.save();
           ctx.globalAlpha = euroVis;
           ctx.textAlign = 'center';
-          ctx.font = '600 11px ui-sans-serif, system-ui, -apple-system, sans-serif';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.17)';
+          ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = 'rgba(36, 31, 24, 0.34)';
           [
             { text: 'F R A N C E', lon: 2.9, lat: 48.2 },
             { text: 'G E R M A N Y', lon: 8.6, lat: 51.35 },
             { text: 'B E L G I U M', lon: 4.5, lat: 50.55 },
             { text: 'N E T H E R L A N D S', lon: 5.5, lat: 52.42 },
-            { text: 'S W I T Z E R L A N D', lon: 7.9, lat: 46.85 },
-            { text: 'NORTH SEA', lon: 2.8, lat: 52.35 },
-            { text: 'ENGLISH CHANNEL', lon: 0.2, lat: 50.32 }
+            { text: 'NORTH SEA', lon: 2.6, lat: 52.45 }
           ].forEach(r => {
             const [x, y] = project(r.lon, r.lat);
             ctx.fillText(r.text, x, y);
           });
 
-          ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
-          [
-            { text: '21st ARMY GROUP (UK/CAN)', lon: 3.7, lat: 51.48, col: 'rgba(147, 197, 253, 0.52)' },
-            { text: '12th ARMY GROUP (US)', lon: 3.9, lat: 49.68, col: 'rgba(147, 197, 253, 0.52)' },
-            { text: '6th ARMY GROUP (US/FR)', lon: 5.5, lat: 48.35, col: 'rgba(147, 197, 253, 0.48)' },
-            { text: 'RUHR HEARTLAND', lon: 7.55, lat: 51.55, col: 'rgba(252, 165, 165, 0.45)' }
-          ].forEach(ag => {
-            const [x, y] = project(ag.lon, ag.lat);
-            ctx.fillStyle = ag.col;
-            ctx.fillText(ag.text, x, y);
-          });
-
           const [bx1, by1] = project(4.78, 50.62);
           const [bx2, by2] = project(6.52, 49.58);
-          const corner = 9;
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+          ctx.strokeStyle = 'rgba(200, 131, 24, 0.72)';
           ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(bx1, by1 + corner); ctx.lineTo(bx1, by1); ctx.lineTo(bx1 + corner, by1);
-          ctx.moveTo(bx2 - corner, by1); ctx.lineTo(bx2, by1); ctx.lineTo(bx2, by1 + corner);
-          ctx.moveTo(bx2, by2 - corner); ctx.lineTo(bx2, by2); ctx.lineTo(bx2 - corner, by2);
-          ctx.moveTo(bx1 + corner, by2); ctx.lineTo(bx1, by2); ctx.lineTo(bx1, by2 - corner);
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.04)';
+          ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+          ctx.fillStyle = 'rgba(200, 131, 24, 0.08)';
           ctx.fillRect(bx1, by1, bx2 - bx1, by2 - by1);
 
-          ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#925B08';
           ctx.textAlign = 'left';
-          ctx.fillText('ARDENNES SECTOR (CLICK TO ZOOM)', bx1, by1 - 6);
-          ctx.restore();
-        }
-
-        if (ardennesVis > 0.05) {
-          ctx.save();
-          ctx.globalAlpha = ardennesVis;
-          ctx.font = '600 11px ui-sans-serif, system-ui, -apple-system, sans-serif';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-          ctx.textAlign = 'center';
-          [
-            { text: 'B E L G I U M', lon: 5.26, lat: 50.42 },
-            { text: 'A R D E N N E S', lon: 5.45, lat: 50.09 },
-            { text: 'L U X E M B O U R G', lon: 6.06, lat: 49.75 },
-            { text: 'G E R M A N Y', lon: 6.45, lat: 50.36 }
-          ].forEach(l => {
-            const [x, y] = project(l.lon, l.lat);
-            ctx.fillText(l.text, x, y);
-          });
-
-          if (state.camZoom < 1.8) {
-            const [ax, ay] = project(4.78, 50.56);
-            ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = state.t < 10 ? 'rgba(251, 191, 36, 0.72)' : 'rgba(255, 255, 255, 0.28)';
-            ctx.textAlign = 'left';
-            ctx.fillText('↖ ANTWERP (ALLIED PORT · 130 km)', Math.max(16, ax - 18), Math.max(58, ay));
-          }
+          ctx.fillText('ARDENNES (CLICK TO ZOOM)', bx1, by1 - 6);
           ctx.restore();
         }
       }
@@ -1404,7 +1714,7 @@
 
         ctx.save();
         ctx.globalAlpha = roadVis;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.strokeStyle = 'rgba(130, 118, 98, 0.20)';
         ctx.lineWidth = 1;
         SECONDARY_ROADS.forEach(r => {
           const px = r.map(p => project(p[0], p[1]));
@@ -1414,12 +1724,10 @@
         });
         ctx.restore();
 
-        if (!state.showRoads) return;
-
         const introBoost = 1 - smoothstep(0.8, 3.0, state.t);
         const siegeBoost = smoothstep(4.8, 6.0, state.t) * (1 - smoothstep(10.5, 12.5, state.t));
         const reliefBoost = smoothstep(10.5, 11.5, state.t) * (1 - smoothstep(14.5, 16.5, state.t));
-        const alpha = (0.28 + introBoost * 0.48 + siegeBoost * 0.24) * roadVis;
+        const alpha = (0.48 + introBoost * 0.42 + siegeBoost * 0.2) * roadVis;
 
         BASTOGNE_ROADS.forEach((road, idx) => {
           const px = road.pts.map(p => project(p[0], p[1]));
@@ -1428,51 +1736,50 @@
           traceSmoothPath(px);
 
           if (road.id === 'r5' && reliefBoost > 0.05) {
-            ctx.strokeStyle = `rgba(96, 176, 255, ${(0.45 + reliefBoost * 0.5) * roadVis})`;
-            ctx.lineWidth = 2.6;
-            ctx.shadowColor = 'rgba(77, 163, 255, 0.7)';
-            ctx.shadowBlur = 8;
+            ctx.strokeStyle = `rgba(41, 92, 168, ${(0.55 + reliefBoost * 0.4) * roadVis})`;
+            ctx.lineWidth = 2.8;
           } else {
-            ctx.strokeStyle = `rgba(245, 196, 81, ${alpha})`;
-            ctx.lineWidth = (1.35 + introBoost * 0.85) * (state.camZoom > 1.5 ? 1.25 : 1);
-            if (introBoost > 0.15) {
-              ctx.shadowColor = 'rgba(245, 196, 81, 0.45)';
-              ctx.shadowBlur = 7;
-            }
+            ctx.strokeStyle = `rgba(200, 131, 24, ${alpha})`;
+            ctx.lineWidth = (1.6 + introBoost * 0.9) * (state.camZoom > 1.5 ? 1.25 : 1);
           }
           ctx.lineCap = 'round';
           ctx.stroke();
 
+          // Soft gold pulses gliding inward along the 7 roads during Chapter 1
           if (introBoost > 0.08 && roadVis > 0.4) {
             const p0 = px[0], pEnd = px[Math.min(2, px.length - 1)];
-            const u = (state.animClock * 0.55 + idx * 0.14) % 1;
+            const u = (state.animClock * 0.45 + idx * 0.14) % 1;
             ctx.beginPath();
-            ctx.arc(lerp(pEnd[0], p0[0], u), lerp(pEnd[1], p0[1], u), 2.3, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 224, 130, ${introBoost * roadVis * (1 - Math.abs(u - 0.5) * 1.8)})`;
+            ctx.arc(lerp(pEnd[0], p0[0], u), lerp(pEnd[1], p0[1], u), 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(200, 131, 24, ${introBoost * roadVis * (1 - Math.abs(u - 0.5) * 1.6)})`;
             ctx.fill();
           }
           ctx.restore();
         });
       }
 
-      function drawFrontLines(fullFrontPts) {
-        if (state.showDec15Ref && state.t > 0.3) {
+      function drawFrontLines(fullFrontPts, placedBoxes) {
+        if (state.t > 0.35) {
           const refFull = getFullFrontPts(FRONT_KEYFRAMES[0].pts, 0);
           const refPx = refFull.map(p => project(p[0], p[1]));
           ctx.save();
           ctx.beginPath();
           traceSmoothPath(refPx);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.strokeStyle = 'rgba(36, 31, 24, 0.26)';
           ctx.lineWidth = 1.25;
-          ctx.setLineDash([4, 6]);
+          ctx.setLineDash([4, 5]);
           ctx.stroke();
 
-          if (state.camZoom >= 0.55) {
+          if (state.camZoom >= 0.55 && state.t > 2.2) {
             const lp = refPx[FRONT_NORTH_EXT.length + 3];
-            ctx.font = '500 11px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-            ctx.textAlign = 'left';
-            ctx.fillText('DEC 15 FRONT', lp[0] + 7, lp[1] + 4);
+            const txt = 'Dec 15 Line';
+            ctx.font = '500 10px "JetBrains Mono", monospace';
+            const tw = ctx.measureText(txt).width;
+            if (canPlaceBox(placedBoxes, lp[0] + 6, lp[1] - 6, tw, 12)) {
+              ctx.fillStyle = 'rgba(108, 99, 87, 0.78)';
+              ctx.textAlign = 'left';
+              ctx.fillText(txt, lp[0] + 6, lp[1] + 3);
+            }
           }
           ctx.restore();
         }
@@ -1481,445 +1788,543 @@
         const isGermanPush = state.t >= 1.5 && state.t <= 10.2;
 
         ctx.save();
+        // Paper halo for crisp editorial contrast
         ctx.beginPath();
         traceSmoothPath(pxPts);
-        ctx.strokeStyle = isGermanPush ? 'rgba(255, 69, 58, 0.44)' : 'rgba(77, 163, 255, 0.44)';
-        ctx.lineWidth = state.camZoom < 0.5 ? 5.0 : 6.2;
+        ctx.strokeStyle = 'rgba(251, 248, 242, 0.85)';
+        ctx.lineWidth = state.camZoom < 0.5 ? 4.4 : 5.2;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.stroke();
 
+        // Colored front ink
         ctx.beginPath();
         traceSmoothPath(pxPts);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = state.camZoom < 0.5 ? 1.8 : 2.0;
+        ctx.strokeStyle = isGermanPush ? '#BD3A32' : '#295CA8';
+        ctx.lineWidth = state.camZoom < 0.5 ? 2.0 : 2.3;
         ctx.stroke();
         ctx.restore();
       }
 
-      // Draw subtle atmospheric winter fog veil during Dec 16–22 (visually shows WHY Allied planes are grounded!)
-      function drawWeatherFog() {
+      // Curated campaign arrows (only 2–5 visible at once!)
+      function drawCampaignArrows(placedBoxes) {
+        const arrowVis = smoothstep(0.22, 0.45, state.camZoom);
+        if (arrowVis <= 0.02) return;
+
+        CAMPAIGN_ARROWS.forEach(arr => {
+          const fadeIn = smoothstep(arr.startT, arr.startT + 0.65, state.t);
+          const fadeOut = 1 - smoothstep(arr.endT - 0.75, arr.endT, state.t);
+          const vis = fadeIn * fadeOut * arrowVis;
+          if (vis <= 0.03) return;
+
+          const isStalled = arr.stallAt && state.t >= arr.stallAt[0] && state.t <= arr.stallAt[1];
+          const progress = isStalled
+            ? 0.98
+            : clamp((state.t - arr.startT) / Math.max(1.2, (arr.endT - arr.startT) * 0.48), 0.18, 1);
+
+          // Sample dense smooth curve up to current progress
+          const steps = 22;
+          const drawPts = [];
+          for (let i = 0; i <= steps; i++) {
+            const s = samplePolyline(arr.pts, (i / steps) * progress);
+            drawPts.push([s.px, s.py]);
+          }
+          if (drawPts.length < 2) return;
+
+          const col = isStalled
+            ? '#C88318'
+            : (arr.side === 'axis' ? '#BD3A32' : '#295CA8');
+          const softCol = isStalled
+            ? 'rgba(200, 131, 24, 0.20)'
+            : (arr.side === 'axis' ? 'rgba(189, 58, 50, 0.18)' : 'rgba(41, 92, 168, 0.18)');
+
+          ctx.save();
+          ctx.globalAlpha = vis;
+
+          // Broad translucent ribbon
+          ctx.beginPath();
+          traceSmoothPath(drawPts);
+          ctx.strokeStyle = softCol;
+          ctx.lineWidth = arr.width * 2.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Animated dashed center spine
+          ctx.beginPath();
+          traceSmoothPath(drawPts);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = arr.width * 0.72;
+          ctx.setLineDash([8, 6]);
+          ctx.lineDashOffset = isStalled ? 0 : -state.animClock * 26;
+          ctx.stroke();
+
+          // Crisp arrowhead
+          const tip = drawPts[drawPts.length - 1];
+          const prev = drawPts[Math.max(0, drawPts.length - 3)];
+          const ang = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
+          const headLen = 9 + arr.width * 0.7;
+
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(tip[0] + Math.cos(ang) * 3, tip[1] + Math.sin(ang) * 3);
+          ctx.lineTo(tip[0] - headLen * Math.cos(ang - 0.46), tip[1] - headLen * Math.sin(ang - 0.46));
+          ctx.lineTo(tip[0] - headLen * 0.68 * Math.cos(ang), tip[1] - headLen * 0.68 * Math.sin(ang));
+          ctx.lineTo(tip[0] - headLen * Math.cos(ang + 0.46), tip[1] - headLen * Math.sin(ang + 0.46));
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = '#FBF8F2';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          // Clean route badge at midpoint (collision-checked)
+          if (arr.label && state.camZoom >= 0.65 && state.camZoom < 2.2) {
+            const mid = samplePolyline(arr.pts, progress * 0.48);
+            ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+            const tw = ctx.measureText(arr.label).width + 10;
+            const bx = mid.px - tw * 0.5;
+            const by = mid.py - 18;
+            if (canPlaceBox(placedBoxes, bx, by, tw, 16, 4)) {
+              ctx.fillStyle = 'rgba(251, 248, 242, 0.88)';
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.roundRect(bx, by, tw, 16, 8);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = arr.side === 'axis' && !isStalled ? '#8F2620' : '#1C427D';
+              if (isStalled) ctx.fillStyle = '#825209';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(arr.label, mid.px, by + 8.5);
+            }
+          }
+
+          ctx.restore();
+        });
+      }
+
+      // Winter Fog & Snowflakes (t in [1.5, 8.0])
+      function drawWinterWeather() {
         const fogAlpha = smoothstep(1.3, 2.2, state.t) * (1 - smoothstep(7.7, 8.6, state.t));
         if (fogAlpha <= 0.01) return;
 
         ctx.save();
         ctx.globalAlpha = fogAlpha;
-        // Soft drifting winter fog wisps across the Ardennes
         const [bx, by] = project(5.65, 50.10);
-        const r = Math.max(220, 340 * Math.min(1.4, state.camZoom));
+        const r = Math.max(200, 310 * Math.min(1.4, state.camZoom));
         for (let k = 0; k < 3; k++) {
-          const driftX = Math.sin(state.animClock * 0.35 + k * 2.1) * 38;
-          const driftY = Math.cos(state.animClock * 0.25 + k * 1.4) * 18;
-          const grad = ctx.createRadialGradient(bx + driftX + (k - 1) * 90, by + driftY, 10, bx + driftX + (k - 1) * 90, by + driftY, r);
-          grad.addColorStop(0, 'rgba(180, 195, 215, 0.09)');
-          grad.addColorStop(1, 'rgba(180, 195, 215, 0)');
+          const dx = Math.sin(state.animClock * 0.32 + k * 2.1) * 32;
+          const dy = Math.cos(state.animClock * 0.24 + k * 1.4) * 16;
+          const grad = ctx.createRadialGradient(bx + dx + (k - 1) * 85, by + dy, 12, bx + dx + (k - 1) * 85, by + dy, r);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, state.width, state.height);
+        }
+
+        // Delicate falling snowflakes
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        for (let i = 0; i < SNOWFLAKES.length; i++) {
+          const s = SNOWFLAKES[i];
+          const sx = ((s.rx + state.animClock * s.drift + 10) % 1) * state.width;
+          const sy = ((s.ry + state.animClock * s.speed) % 1) * state.height;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       }
 
-      // Draw subtle strategic guide arrows (Antwerp objective + Patton 90° pivot)
-      function drawGuideArrows() {
-        const isEuro = state.camZoom < 0.55;
-        GUIDE_ARROWS.forEach(arr => {
-          if ((arr.side === 'euro_intent' || arr.side === 'euro_allied') && !isEuro) return;
-          if (arr.side === 'intent' && isEuro) return;
+      // Stylized C-47 planes + colored supply parachutes dropping into Bastogne
+      function drawAirResupply() {
+        const airVis = smoothstep(7.8, 8.5, state.t) * (1 - smoothstep(12.2, 13.0, state.t));
+        if (airVis <= 0.01 || state.camZoom < 0.35) return;
 
-          const vis = smoothstep(arr.startT, arr.startT + 0.6, state.t) * (1 - smoothstep(arr.endT - 0.8, arr.endT, state.t));
-          if (vis <= 0.02) return;
-
-          const pxAll = arr.pts.map(p => project(p[0], p[1]));
-          ctx.save();
-          ctx.globalAlpha = vis;
-          const col = arr.side.includes('intent') ? 'rgba(251, 191, 36, 0.78)' : '#4da3ff';
-          ctx.beginPath();
-          traceSmoothPath(pxAll);
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 2.0;
-          ctx.setLineDash([7, 6]);
-          ctx.lineDashOffset = -state.animClock * 26;
-          ctx.stroke();
-
-          const tip = pxAll[pxAll.length - 1];
-          const prev = pxAll[pxAll.length - 2];
-          const ang = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
-          ctx.setLineDash([]);
-          ctx.beginPath();
-          ctx.moveTo(tip[0], tip[1]);
-          ctx.lineTo(tip[0] - 9 * Math.cos(ang - 0.45), tip[1] - 9 * Math.sin(ang - 0.45));
-          ctx.lineTo(tip[0] - 9 * Math.cos(ang + 0.45), tip[1] - 9 * Math.sin(ang + 0.45));
-          ctx.closePath();
-          ctx.fillStyle = col;
-          ctx.fill();
-
-          if (arr.label && state.camZoom < 1.8) {
-            const mid = pxAll[Math.floor(pxAll.length / 2)];
-            ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = arr.side.includes('intent') ? '#fcd34d' : '#93c5fd';
-            ctx.textAlign = arr.side === 'euro_intent' ? 'right' : 'center';
-            ctx.fillText(arr.label, arr.side === 'euro_intent' ? mid[0] - 12 : mid[0], mid[1] - 10);
-          }
-          ctx.restore();
-        });
-      }
-
-      // Draw ALL moving tanks, troop columns, C-47 transports & fighter-bombers!
-      function drawMovingForces() {
-        if (!state.showUnits) return;
-
-        // Scale icons gracefully across Europe (0.23x), Ardennes (1x), Bastogne (3.25x)
-        const iconScale = clamp(0.72 + Math.log10(state.camZoom + 0.45) * 0.52, 0.58, 1.28);
-        const geoScale = getCurrentScale();
-
-        // 1. Subtle combat clash pulses along active front battlefields
-        CLASHES.forEach(cl => {
-          const vis = smoothstep(cl.startT, cl.startT + 0.5, state.t) * (1 - smoothstep(cl.endT - 0.6, cl.endT, state.t));
-          if (vis <= 0.02) return;
-          const [cx, cy] = project(cl.lon, cl.lat);
-          const p = (state.animClock * 1.1 + cl.lon * 7) % 1;
-          ctx.save();
-          ctx.globalAlpha = vis * (1 - p) * 0.65;
-          ctx.beginPath();
-          ctx.arc(cx, cy, (4 + p * 18) * iconScale, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        // 2. Ground forces (Troops first, then Tanks on top)
-        const order = ['troop', 'tank', 'fighter', 'c47'];
         const [bx, by] = project(5.717, 50.000);
-
-        order.forEach(targetType => {
-          UNIT_STREAMS.forEach((stream, sIdx) => {
-            if (stream.type !== targetType) return;
-            const fadeIn = smoothstep(stream.startT, stream.startT + 0.65, state.t);
-            const fadeOut = 1 - smoothstep(stream.endT - 0.75, stream.endT, state.t);
-            const vis = fadeIn * fadeOut;
-            if (vis <= 0.02) return;
-
-            const isStalled = stream.stallAt && state.t >= stream.stallAt[0] && state.t <= stream.stallAt[1];
-            const spreadPx = stream.spread * geoScale;
-
-            // Subtle faint path ribbon beneath dense ground pushes so direction of march is unmistakable
-            if ((stream.type === 'tank' || stream.type === 'troop') && !stream.staticStage && state.camZoom >= 0.35) {
-              const pxLine = stream.pts.map(p => project(p[0], p[1]));
-              ctx.save();
-              ctx.globalAlpha = vis * 0.22;
-              ctx.beginPath();
-              traceSmoothPath(pxLine);
-              ctx.strokeStyle = stream.side === 'axis' ? '#ff453a' : '#4da3ff';
-              ctx.lineWidth = stream.type === 'tank' ? 3.5 : 2.2;
-              ctx.lineCap = 'round';
-              ctx.stroke();
-              ctx.restore();
-            }
-
-            // Compute progress limit (grows smoothly as offensive advances!)
-            const phaseProgress = clamp((state.t - stream.startT) / Math.max(1.2, (stream.endT - stream.startT) * 0.45), 0.18, 1);
-
-            for (let k = 0; k < stream.count; k++) {
-              // Deterministic pseudo-random perpendicular lane offset
-              const lane = ((((k * 37 + sIdx * 13) % 11) / 10) - 0.5) * 2;
-              let u;
-              if (stream.staticStage) {
-                // Massed staged forces breathing slightly on the border
-                u = (k + 0.5) / stream.count;
-              } else if (isStalled) {
-                // Panzers frozen near the front of their column (out of fuel!)
-                u = clamp(0.45 + (k / Math.max(1, stream.count)) * 0.54, 0, 0.99);
-              } else {
-                const raw = ((k / stream.count) + state.animClock * stream.speed * 0.55) % 1;
-                u = (stream.type === 'c47' || stream.type === 'fighter') ? raw : raw * phaseProgress;
-              }
-
-              const sample = samplePolyline(stream.pts, u);
-              // Perpendicular offset for multi-lane army width
-              const perpX = -Math.sin(sample.angle) * lane * spreadPx;
-              const perpY = Math.cos(sample.angle) * lane * spreadPx;
-              const ux = sample.px + perpX;
-              const uy = sample.py + perpY;
-
-              if (ux < -35 || ux > state.width + 35 || uy < -35 || uy > state.height + 35) continue;
-
-              // Edge fade so units materialize & dematerialize cleanly at stream ends
-              const edgeFade = stream.staticStage ? 1 : (smoothstep(0, 0.1, u) * (1 - smoothstep(0.92, 1.0, u)));
-              const alpha = vis * (isStalled ? 0.85 : edgeFade);
-              if (alpha <= 0.03) continue;
-
-              ctx.save();
-              ctx.globalAlpha = alpha;
-              if (stream.type === 'tank') {
-                // Static staged tanks face west toward Belgium (angle = PI)
-                const ang = stream.staticStage ? Math.PI : sample.angle;
-                drawTankIcon(ux, uy, ang, stream.side, iconScale * 0.92, isStalled);
-              } else if (stream.type === 'troop') {
-                const ang = stream.staticStage ? (stream.side === 'axis' ? Math.PI : 0) : sample.angle;
-                drawTroopIcon(ux, uy, ang, stream.side, iconScale * 0.95);
-              } else if (stream.type === 'c47') {
-                drawPlaneIcon(ux, uy, sample.angle, true, iconScale * 0.95);
-                // When C-47 passes right over Bastogne, trigger crisp airdrop pulse!
-                if (stream.dropAtBastogne && Math.hypot(ux - bx, uy - by) < 36) {
-                  ctx.beginPath();
-                  ctx.arc(bx, by, 10 + (Math.hypot(ux - bx, uy - by) * 0.65), 0, Math.PI * 2);
-                  ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
-                  ctx.lineWidth = 1.3;
-                  ctx.stroke();
-                }
-              } else if (stream.type === 'fighter') {
-                drawPlaneIcon(ux, uy, sample.angle, false, iconScale * 0.88);
-              }
-              ctx.restore();
-            }
-          });
-        });
-      }
-
-      function drawSpecialEvents() {
-        const [bx, by] = project(5.717, 50.000);
-        const detailVis = smoothstep(0.45, 0.72, state.camZoom);
-        if (detailVis <= 0.02) return;
+        const flightPts = [[4.25, 49.40], [5.00, 49.71], [5.717, 50.000], [6.20, 50.19]];
+        const planeCount = 3;
 
         ctx.save();
-        ctx.globalAlpha = detailVis;
+        ctx.globalAlpha = airVis;
 
-        // 1. "NUTS!" Defiance Callout (Dec 22–25)
-        const nutsAlpha = smoothstep(6.7, 7.2, state.t) * (1 - smoothstep(10.0, 10.8, state.t));
-        if (nutsAlpha > 0.02) {
+        for (let i = 0; i < planeCount; i++) {
+          const u = ((i / planeCount) + state.animClock * 0.16) % 1;
+          const sample = samplePolyline(flightPts, u);
+          const edge = smoothstep(0, 0.12, u) * (1 - smoothstep(0.88, 1.0, u));
+          if (edge <= 0.02) continue;
+
+          // Draw C-47 silhouette
           ctx.save();
-          ctx.globalAlpha = nutsAlpha * detailVis;
-          const pulse = 1 + Math.sin(state.animClock * 4) * 0.06;
-          ctx.translate(bx + 26, by - 26);
-          ctx.scale(pulse, pulse);
-          ctx.fillStyle = 'rgba(10, 14, 24, 0.92)';
-          ctx.strokeStyle = '#60b0ff';
-          ctx.lineWidth = 1.4;
+          ctx.globalAlpha = airVis * edge;
+          ctx.translate(sample.px, sample.py);
+          ctx.rotate(sample.angle);
+
+          // Soft contrail
+          const grad = ctx.createLinearGradient(-4, 0, -34, 0);
+          grad.addColorStop(0, 'rgba(41, 92, 168, 0.35)');
+          grad.addColorStop(1, 'rgba(41, 92, 168, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.roundRect(-32, -11, 64, 22, 5);
-          ctx.fill();
+          ctx.moveTo(-4, 0);
+          ctx.lineTo(-34, 0);
           ctx.stroke();
 
-          ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('"NUTS!"', 0, 0.5);
+          ctx.fillStyle = '#1C427D';
+          ctx.strokeStyle = '#FBF8F2';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(8, 0);
+          ctx.lineTo(1.5, -1.5);
+          ctx.lineTo(-1.2, -9.5);
+          ctx.lineTo(-3.0, -8.8);
+          ctx.lineTo(-1.2, -1.3);
+          ctx.lineTo(-6.2, -1.0);
+          ctx.lineTo(-7.6, -3.5);
+          ctx.lineTo(-8.6, -3.2);
+          ctx.lineTo(-7.4, 0);
+          ctx.lineTo(-8.6, 3.2);
+          ctx.lineTo(-7.6, 3.5);
+          ctx.lineTo(-6.2, 1.0);
+          ctx.lineTo(-1.2, 1.3);
+          ctx.lineTo(-3.0, 8.8);
+          ctx.lineTo(-1.2, 9.5);
+          ctx.lineTo(1.5, 1.5);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fill();
           ctx.restore();
         }
 
-        // 2. Celles "OUT OF FUEL" badge (Dec 24–27)
-        const cellesAlpha = smoothstep(8.8, 9.4, state.t) * (1 - smoothstep(12.2, 13.4, state.t));
+        // Colored supply parachutes drifting gently down into Bastogne pocket
+        for (let p = 0; p < 6; p++) {
+          const cycle = (state.animClock * 0.42 + p * 0.166) % 1;
+          const fade = smoothstep(0, 0.15, cycle) * (1 - smoothstep(0.75, 1.0, cycle));
+          if (fade <= 0.02) continue;
+          const ox = Math.sin(p * 2.4 + state.animClock * 1.4) * 14 + (p - 2.5) * 8;
+          const oy = -26 + cycle * 28;
+          const px = bx + ox;
+          const py = by + oy;
+
+          ctx.save();
+          ctx.globalAlpha = airVis * fade;
+          // Canopy
+          ctx.beginPath();
+          ctx.arc(px, py, 5.2, Math.PI, 0);
+          ctx.closePath();
+          ctx.fillStyle = CHUTE_COLORS[p % CHUTE_COLORS.length];
+          ctx.fill();
+          ctx.strokeStyle = '#FBF8F2';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          // Cords + crate
+          ctx.strokeStyle = 'rgba(36, 31, 24, 0.45)';
+          ctx.beginPath();
+          ctx.moveTo(px - 4.5, py); ctx.lineTo(px, py + 6.5);
+          ctx.moveTo(px + 4.5, py); ctx.lineTo(px, py + 6.5);
+          ctx.stroke();
+          ctx.fillStyle = '#825209';
+          ctx.fillRect(px - 1.5, py + 6.2, 3, 2.5);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Illustrated Story Moments ("NUTS!", Celles, Assenois, Houffalize)
+      function drawSpecialEvents(placedBoxes) {
+        state.nutsBounds = null;
+        const detailVis = smoothstep(0.45, 0.72, state.camZoom);
+        if (detailVis <= 0.02) return;
+
+        const [bx, by] = project(5.717, 50.000);
+
+        // 1. "NUTS!" Editorial Stamp (Dec 22–25)
+        const nutsAlpha = smoothstep(6.5, 7.1, state.t) * (1 - smoothstep(10.0, 10.6, state.t));
+        if (nutsAlpha > 0.02) {
+          const stampX = bx + 20;
+          const stampY = by - 36;
+          const w = 68, h = 25;
+          ctx.save();
+          ctx.globalAlpha = nutsAlpha * detailVis;
+
+          // Speech pointer & vintage stamp card
+          ctx.fillStyle = '#FBF8F2';
+          ctx.strokeStyle = '#295CA8';
+          ctx.lineWidth = 1.6;
+          ctx.shadowColor = 'rgba(36, 31, 24, 0.18)';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.roundRect(stampX, stampY, w, h, 8);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.stroke();
+
+          ctx.font = '700 12px Fraunces, Georgia, serif';
+          ctx.fillStyle = '#1C427D';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('“NUTS!”', stampX + w * 0.5, stampY + h * 0.52);
+
+          state.nutsBounds = { x: stampX, y: stampY, w, h };
+          placedBoxes.push({ x: stampX, y: stampY, w, h });
+          ctx.restore();
+        }
+
+        // 2. Celles "Out of Fuel" Callout (Dec 24–27)
+        const cellesAlpha = smoothstep(8.8, 9.4, state.t) * (1 - smoothstep(12.2, 13.0, state.t));
         if (cellesAlpha > 0.02) {
           const [cx, cy] = project(5.008, 50.228);
           ctx.save();
           ctx.globalAlpha = cellesAlpha * detailVis;
+          const pulse = 1 + Math.sin(state.animClock * 4.5) * 0.12;
           ctx.beginPath();
-          ctx.arc(cx, cy, 13 + Math.sin(state.animClock * 5) * 2.5, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+          ctx.arc(cx, cy, 11 * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(200, 131, 24, 0.85)';
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
-          ctx.fillStyle = '#fcd34d';
-          ctx.textAlign = 'right';
-          ctx.fillText('PANZERS OUT OF FUEL (4 MI TO MEUSE)', cx - 16, cy - 11);
+          const txt = 'Out of fuel · 4 mi to Meuse';
+          ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+          const tw = ctx.measureText(txt).width + 12;
+          const bx0 = cx - tw - 14;
+          const by0 = cy - 22;
+          if (canPlaceBox(placedBoxes, bx0, by0, tw, 18, 4)) {
+            ctx.fillStyle = 'rgba(251, 248, 242, 0.92)';
+            ctx.strokeStyle = '#C88318';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(bx0, by0, tw, 18, 9);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#825209';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, bx0 + tw * 0.5, by0 + 9.5);
+          }
           ctx.restore();
         }
 
-        // 3. Houffalize Link-Up Flash (Jan 15–19)
-        const linkAlpha = smoothstep(30.5, 31.8, state.t) * (1 - smoothstep(34.5, 36.0, state.t));
+        // 3. Assenois Breakthrough Pulse (Dec 26–28)
+        const breakAlpha = smoothstep(10.8, 11.4, state.t) * (1 - smoothstep(13.6, 14.3, state.t));
+        if (breakAlpha > 0.02) {
+          const [ax, ay] = project(5.691, 49.946);
+          const p = (state.animClock * 0.9) % 1;
+          ctx.save();
+          ctx.globalAlpha = breakAlpha * detailVis * (1 - p);
+          ctx.beginPath();
+          ctx.arc(ax, ay, 6 + p * 22, 0, Math.PI * 2);
+          ctx.strokeStyle = '#295CA8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. Houffalize Pincer Link-Up (Jan 15–19)
+        const linkAlpha = smoothstep(30.5, 31.6, state.t) * (1 - smoothstep(34.5, 35.6, state.t));
         if (linkAlpha > 0.02) {
           const [hx, hy] = project(5.789, 50.132);
+          const p = (state.animClock * 0.8) % 1;
           ctx.save();
           ctx.globalAlpha = linkAlpha * detailVis;
-          const p = (state.animClock * 0.8) % 1;
           ctx.beginPath();
-          ctx.arc(hx, hy, 8 + p * 26, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(96, 176, 255, ${(1 - p) * 0.9})`;
+          ctx.arc(hx, hy, 7 + p * 22, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(41, 92, 168, ${(1 - p) * 0.85})`;
           ctx.lineWidth = 2;
           ctx.stroke();
 
-          ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
-          ctx.fillStyle = '#93c5fd';
-          ctx.textAlign = 'left';
-          ctx.fillText('1ST + 3RD ARMY LINK-UP', hx + 14, hy - 8);
+          const txt = '1st + 3rd Army Link-Up';
+          ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+          const tw = ctx.measureText(txt).width + 12;
+          if (canPlaceBox(placedBoxes, hx + 12, hy - 18, tw, 18, 4)) {
+            ctx.fillStyle = 'rgba(251, 248, 242, 0.92)';
+            ctx.strokeStyle = '#295CA8';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(hx + 12, hy - 18, tw, 18, 9);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#1C427D';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, hx + 12 + tw * 0.5, hy - 8.5);
+          }
           ctx.restore();
         }
-
-        ctx.restore();
       }
 
-      function isCityVisible(c) {
+      // Decluttered city visibility & selective labeling
+      const EUROPE_LABELED = new Set(['bastogne', 'antwerp', 'london', 'paris', 'brussels', 'cologne', 'metz']);
+      const ARDENNES_ANCHORS = new Set(['bastogne', 'dinant', 'liege', 'stvith', 'elsenborn', 'houffalize', 'arlon']);
+
+      function isCityInteractive(c) {
         if (c.tier === 'hub') return true;
         if (c.tier === 'euro' || c.tier === 'euro_goal') return state.camZoom < 0.72;
-        if (c.tier === 'local') return state.camZoom > 1.65;
-        if (state.camZoom < 0.50) return false;
-        if (c.tier === 'minor' && state.width < 560 && state.camZoom < 1.65) return false;
+        if (c.tier === 'local') return state.camZoom > 1.55 || (c.id === 'assenois' && state.t >= 10.5 && state.t <= 15.5);
+        if (state.camZoom < 0.52) return false;
         return true;
       }
 
-      function drawCities() {
-        CITIES.forEach(c => {
-          if (!isCityVisible(c)) return;
-          const [x, y] = project(c.lon, c.lat);
-          if (x < -50 || x > state.width + 50 || y < -30 || y > state.height + 30) return;
+      function shouldLabelCity(c) {
+        if (c.tier === 'hub') return true;
+        if (state.hoveredTarget && state.hoveredTarget.id === c.id) return true;
+        if (state.pinnedTarget && state.pinnedTarget.id === c.id) return true;
 
-          const isHovered = state.hoveredCity && state.hoveredCity.id === c.id;
+        if (state.camZoom < 0.52) {
+          return EUROPE_LABELED.has(c.id);
+        }
+        if (state.camZoom < 1.85) {
+          if (ARDENNES_ANCHORS.has(c.id)) return true;
+          if (c.id === 'clervaux' && state.t >= 1.5 && state.t <= 5.2) return true;
+          if (c.id === 'celles' && state.t >= 8.0 && state.t <= 13.5) return true;
+          if (c.id === 'assenois' && state.t >= 10.5 && state.t <= 15.5) return true;
+          return false;
+        }
+        // Bastogne Close-up
+        return c.tier === 'local' || ARDENNES_ANCHORS.has(c.id);
+      }
+
+      function drawCityDots() {
+        CITIES.forEach(c => {
+          if (!isCityInteractive(c)) return;
+          const [x, y] = project(c.lon, c.lat);
+          if (x < -40 || x > state.width + 40 || y < -30 || y > state.height + 30) return;
+
+          const isHovered = state.hoveredTarget && state.hoveredTarget.id === c.id;
+          const isPinned = state.pinnedTarget && state.pinnedTarget.id === c.id;
           ctx.save();
 
           if (c.tier === 'hub') {
-            const pulse = 1 + Math.sin(state.animClock * 3.2) * 0.14;
+            const pulse = 1 + Math.sin(state.animClock * 3.0) * 0.14;
             ctx.beginPath();
             ctx.arc(x, y, (state.camZoom < 0.5 ? 9 : 11) * pulse, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(200, 131, 24, 0.45)';
+            ctx.lineWidth = 1.6;
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.arc(x, y, state.camZoom < 0.5 ? 4.8 : 5.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#fbbf24';
-            ctx.shadowColor = 'rgba(251, 191, 36, 0.9)';
-            ctx.shadowBlur = 12;
+            ctx.arc(x, y, state.camZoom < 0.5 ? 4.8 : 5.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#C88318';
+            ctx.strokeStyle = '#FBF8F2';
+            ctx.lineWidth = 1.8;
             ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(x, y, 2.0, 0, Math.PI * 2);
-            ctx.fillStyle = '#050608';
-            ctx.shadowBlur = 0;
-            ctx.fill();
-
-            ctx.font = '700 12.5px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = 3.5;
-            ctx.strokeStyle = 'rgba(4, 6, 10, 0.88)';
-            ctx.strokeText('BASTOGNE', x + 12, y + 4);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('BASTOGNE', x + 12, y + 4);
+            ctx.stroke();
           } else if (c.tier === 'euro_goal') {
-            const pulse = 1 + Math.sin(state.animClock * 2.6) * 0.15;
+            const pulse = 1 + Math.sin(state.animClock * 2.5) * 0.14;
             ctx.beginPath();
-            ctx.arc(x, y, 8.5 * pulse, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(96, 176, 255, 0.55)';
+            ctx.arc(x, y, 8 * pulse, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(41, 92, 168, 0.45)';
             ctx.lineWidth = 1.4;
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.arc(x, y, isHovered ? 5.5 : 4.2, 0, Math.PI * 2);
-            ctx.fillStyle = isHovered ? '#fbbf24' : '#60b0ff';
-            ctx.shadowColor = 'rgba(77, 163, 255, 0.85)';
-            ctx.shadowBlur = 10;
+            ctx.arc(x, y, (isHovered || isPinned) ? 5.5 : 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = (isHovered || isPinned) ? '#C88318' : '#295CA8';
+            ctx.strokeStyle = '#FBF8F2';
+            ctx.lineWidth = 1.4;
             ctx.fill();
-
-            ctx.shadowBlur = 0;
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = 3.2;
-            ctx.strokeStyle = 'rgba(4, 6, 10, 0.88)';
-            ctx.font = '700 12px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif';
-            ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'right';
-            ctx.strokeText('ANTWERP', x - 11, y - 2);
-            ctx.fillText('ANTWERP', x - 11, y - 2);
-            ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = 'rgba(147, 197, 253, 0.85)';
-            ctx.strokeText('ALLIED SUPPLY PORT', x - 11, y + 11);
-            ctx.fillText('ALLIED SUPPLY PORT', x - 11, y + 11);
+            ctx.stroke();
           } else {
-            const radius = (c.tier === 'euro' || c.tier === 'key' || c.tier === 'major') ? 3.4 : c.tier === 'local' ? 2.8 : 2.5;
+            const showLbl = shouldLabelCity(c);
+            const isActiveAnchor = ARDENNES_ANCHORS.has(c.id) || c.tier === 'euro' || c.tier === 'spotlight';
+            const radius = (isHovered || isPinned) ? 4.6 : showLbl ? 3.3 : 2.3;
+
             ctx.beginPath();
-            ctx.arc(x, y, isHovered ? radius + 2 : radius, 0, Math.PI * 2);
-            ctx.fillStyle = isHovered ? '#fbbf24'
-              : (c.tier === 'euro' || c.tier === 'key') ? '#f4f4f5'
-              : c.tier === 'event' ? '#ff6961'
-              : c.tier === 'local' ? '#93c5fd'
-              : '#a1a1aa';
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = (isHovered || isPinned) ? '#C88318'
+              : c.id === 'celles' ? '#BD3A32'
+              : isActiveAnchor ? '#241F18'
+              : 'rgba(36, 31, 24, 0.36)';
             ctx.fill();
 
-            if (isHovered) {
+            if (isHovered || isPinned) {
               ctx.beginPath();
-              ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
-              ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-              ctx.lineWidth = 1.2;
+              ctx.arc(x, y, radius + 4.5, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(200, 131, 24, 0.65)';
+              ctx.lineWidth = 1.3;
+              ctx.stroke();
+            } else if (showLbl) {
+              ctx.strokeStyle = '#FBF8F2';
+              ctx.lineWidth = 1.1;
               ctx.stroke();
             }
-
-            ctx.font = (c.tier === 'euro' || c.tier === 'key' || c.tier === 'major')
-              ? '600 12px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif'
-              : '500 11.5px Inter, ui-sans-serif, system-ui, -apple-system, sans-serif';
-            ctx.fillStyle = isHovered ? '#ffffff'
-              : (c.tier === 'euro' || c.tier === 'key' || c.tier === 'major') ? 'rgba(244, 244, 245, 0.92)'
-              : 'rgba(212, 212, 216, 0.78)';
-
-            let ox = 8, oy = 4, align = 'left';
-            if (['dinant', 'namur', 'celles', 'sthubert', 'neufchateau', 'sibret', 'brussels', 'paris', 'reims', 'rotterdam', 'metz', 'london'].includes(c.id)) {
-              ox = -8; align = 'right';
-            }
-            if (['marche', 'laroche', 'elsenborn', 'foy', 'noville', 'amsterdam'].includes(c.id)) {
-              oy = -8; ox = 0; align = 'center';
-            }
-            if (['assenois', 'arlon', 'basel'].includes(c.id)) {
-              oy = 14; ox = 0; align = 'center';
-            }
-            ctx.textAlign = align;
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = 3.2;
-            ctx.strokeStyle = 'rgba(4, 6, 10, 0.85)';
-            ctx.strokeText(c.name, x + ox, y + oy);
-            ctx.fillText(c.name, x + ox, y + oy);
           }
 
           ctx.restore();
         });
       }
 
-      function drawVignetteAndScale() {
-        // Subtle editorial edge vignette melting map into dark chrome
-        const cx = state.width * 0.5;
-        const cy = state.height * 0.5;
-        const maxR = Math.hypot(cx, cy);
-        const vig = ctx.createRadialGradient(cx, cy, maxR * 0.45, cx, cy, maxR * 1.05);
-        vig.addColorStop(0, 'rgba(4, 5, 8, 0)');
-        vig.addColorStop(1, 'rgba(4, 5, 8, 0.56)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, state.width, state.height);
+      function drawCityLabels(placedBoxes) {
+        CITIES.forEach(c => {
+          if (!isCityInteractive(c)) return;
+          const [x, y] = project(c.lon, c.lat);
+          if (x < -40 || x > state.width + 40 || y < -30 || y > state.height + 30) return;
 
-        // Minimal dynamic cartographic scale bar (bottom-left, desktop/tablet)
-        if (state.width >= 640) {
-          const pxPerKm = getCurrentScale() / 111.32;
-          const niceKms = [5, 10, 20, 25, 50, 100, 200, 400];
-          let km = 25;
-          for (const candidate of niceKms) {
-            if (candidate * pxPerKm >= 54 && candidate * pxPerKm <= 135) {
-              km = candidate;
-              break;
+          const isHovered = state.hoveredTarget && state.hoveredTarget.id === c.id;
+          const isPinned = state.pinnedTarget && state.pinnedTarget.id === c.id;
+          ctx.save();
+
+          if (c.tier === 'hub') {
+            ctx.font = '700 12.5px "Plus Jakarta Sans", sans-serif';
+            const tw = ctx.measureText('BASTOGNE').width;
+            placedBoxes.push({ x: x + 10, y: y - 7, w: tw + 4, h: 15 });
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.6;
+            ctx.strokeStyle = 'rgba(243, 238, 228, 0.92)';
+            ctx.strokeText('BASTOGNE', x + 11, y + 0.5);
+            ctx.fillStyle = '#241F18';
+            ctx.fillText('BASTOGNE', x + 11, y + 0.5);
+          } else if (c.tier === 'euro_goal') {
+            ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+            const tw = ctx.measureText('ANTWERP').width;
+            if (canPlaceBox(placedBoxes, x - 11 - tw, y - 10, tw, 24)) {
+              ctx.textAlign = 'right';
+              ctx.lineJoin = 'round';
+              ctx.lineWidth = 3.2;
+              ctx.strokeStyle = 'rgba(243, 238, 228, 0.92)';
+              ctx.strokeText('ANTWERP', x - 10, y - 2);
+              ctx.fillStyle = '#1C427D';
+              ctx.fillText('ANTWERP', x - 10, y - 2);
+              ctx.font = '500 9.5px "JetBrains Mono", monospace';
+              ctx.fillStyle = '#6C6357';
+              ctx.strokeText('ALLIED PORT', x - 10, y + 10);
+              ctx.fillText('ALLIED PORT', x - 10, y + 10);
+            }
+          } else if (shouldLabelCity(c)) {
+            const isActiveAnchor = ARDENNES_ANCHORS.has(c.id) || c.tier === 'euro' || c.tier === 'spotlight';
+            ctx.font = isActiveAnchor
+              ? '600 11.5px "Plus Jakarta Sans", sans-serif'
+              : '500 11px "Plus Jakarta Sans", sans-serif';
+            const tw = ctx.measureText(c.name).width;
+            let ox = 8, oy = 3, align = 'left', bx = x + 8, by = y - 7;
+            if (['dinant', 'namur', 'celles', 'sthubert', 'neufchateau', 'sibret', 'brussels', 'paris', 'reims', 'rotterdam', 'metz', 'london'].includes(c.id)) {
+              ox = -8; align = 'right'; bx = x - 8 - tw;
+            } else if (['marche', 'laroche', 'elsenborn', 'foy', 'noville', 'amsterdam'].includes(c.id)) {
+              oy = -9; ox = 0; align = 'center'; bx = x - tw * 0.5; by = y - 19;
+            } else if (['assenois', 'arlon', 'basel'].includes(c.id)) {
+              oy = 13; ox = 0; align = 'center'; bx = x - tw * 0.5; by = y + 4;
+            }
+
+            if (isHovered || isPinned || canPlaceBox(placedBoxes, bx, by, tw, 13, 5)) {
+              ctx.textAlign = align;
+              ctx.lineJoin = 'round';
+              ctx.lineWidth = 3.2;
+              ctx.strokeStyle = 'rgba(243, 238, 228, 0.92)';
+              ctx.strokeText(c.name, x + ox, y + oy);
+              ctx.fillStyle = (isHovered || isPinned) ? '#241F18' : '#3A3227';
+              ctx.fillText(c.name, x + ox, y + oy);
             }
           }
-          const barW = Math.max(40, Math.min(140, km * pxPerKm));
-          const sx = 20;
-          const sy = state.height - 20;
 
-          ctx.save();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy - 4);
-          ctx.lineTo(sx, sy);
-          ctx.lineTo(sx + barW, sy);
-          ctx.lineTo(sx + barW, sy - 4);
-          ctx.stroke();
-
-          ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
-          ctx.fillStyle = 'rgba(228, 228, 231, 0.65)';
-          ctx.textAlign = 'left';
-          ctx.fillText(`${km} km`, sx, sy - 8);
           ctx.restore();
-        }
+        });
       }
 
       // =========================================================================
-      // 9. HUD UPDATE & MAIN LOOP
+      // 8. HUD UPDATE, FIELD NOTES & MAIN LOOP
       // =========================================================================
       let lastPhaseIdx = -1;
 
@@ -1935,44 +2340,31 @@
         const gTroops = Math.round(interp.axisTroops);
         const total = aTroops + gTroops;
         const aShare = Math.round((aTroops / total) * 100);
-        const gShare = 100 - aShare;
-
         ui.alliedTroops.textContent = `${aTroops}k`;
         ui.axisTroops.textContent = `${gTroops}k`;
         ui.alliedBar.style.width = `${aShare}%`;
-        ui.axisBar.style.width = `${gShare}%`;
-        ui.bulgeDepth.textContent = `${Math.round(interp.bulgeKm)} km`;
+        ui.axisBar.style.width = `${100 - aShare}%`;
 
-        // Clear sky / fog contextual banner in top-left of map
+        // Weather pill inside masthead
         if (state.t >= 1.5 && state.t < 8.0) {
-          ui.skyBanner.className = 'pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-full border border-white/15 bg-[#090c12]/80 text-zinc-200 px-3.5 py-1.5 text-[11px] font-mono tracking-wide backdrop-blur-md shadow-lg';
-          ui.skyBanner.textContent = '☁ WINTER FOG · ALLIED PLANES GROUNDED';
-        } else if (state.t >= 8.0 && state.t < 13.5) {
-          ui.skyBanner.className = 'pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-20 rounded-full border border-sky-400/35 bg-sky-950/75 text-sky-200 px-3.5 py-1.5 text-[11px] font-mono tracking-wide backdrop-blur-md shadow-lg';
-          ui.skyBanner.textContent = '✈ SKIES CLEAR · C-47 AIRDROPS & 5,000+ SORTIES';
+          ui.weatherPill.className = 'weather-pill weather-fog';
+          ui.weatherPill.textContent = '❄ Fog';
+        } else if (state.t >= 8.0 && state.t < 14.0) {
+          ui.weatherPill.className = 'weather-pill weather-clear';
+          ui.weatherPill.textContent = '☀ Clear';
         } else {
-          ui.skyBanner.className = 'pointer-events-none hidden';
+          ui.weatherPill.className = 'weather-pill hidden';
         }
 
         if (index !== lastPhaseIdx) {
           lastPhaseIdx = index;
-          ui.phaseBadge.textContent = phase.badge;
-          ui.eventTitle.textContent = phase.title;
-          ui.eventShiftTag.textContent = phase.shiftTag;
-          ui.eventDesc.textContent = phase.desc;
-          ui.hubStatus.textContent = phase.hubStatus;
-          ui.hubStatus.className = `font-mono font-medium ${phase.hubColor}`;
-          ui.airStatus.textContent = phase.airText;
-          ui.airStatus.className = `font-mono font-medium ${phase.airColor}`;
+          ui.storyTitle.textContent = phase.headline;
+          ui.storyDesc.textContent = phase.desc;
+          ui.funFactDrawer.innerHTML = `<strong>Did you know?</strong> ${phase.funFact}`;
 
-          phaseBtnEls.forEach((btn, idx) => {
-            if (idx === index) {
-              btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border border-white/25 bg-white/[0.12] text-white shadow-sm';
-            } else if (idx < index) {
-              btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition border border-white/[0.07] bg-white/[0.03] text-zinc-300 hover:text-white hover:bg-white/[0.08]';
-            } else {
-              btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition border border-transparent bg-transparent text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.05]';
-            }
+          milestoneEls.forEach((dot, idx) => {
+            dot.classList.toggle('active', idx === index);
+            dot.classList.toggle('passed', idx < index);
           });
         }
       }
@@ -1985,18 +2377,20 @@
 
         const interp = getInterpolatedState(state.t);
         const fullFrontPts = getFullFrontPts(interp.pts, state.t);
+        const placedBoxes = [];
 
-        drawBackgroundGrid();
+        drawPaperAndTopography();
         drawTerritoryFills(fullFrontPts);
-        drawGeography();
+        drawForestClusters();
+        drawGeography(placedBoxes);
         drawRoadNetwork();
-        drawFrontLines(fullFrontPts);
-        drawWeatherFog();
-        drawGuideArrows();
-        drawMovingForces();
-        drawSpecialEvents();
-        drawCities();
-        drawVignetteAndScale();
+        drawFrontLines(fullFrontPts, placedBoxes);
+        drawCampaignArrows(placedBoxes);
+        drawWinterWeather();
+        drawCityDots();
+        drawAirResupply();
+        drawSpecialEvents(placedBoxes);
+        drawCityLabels(placedBoxes);
       }
 
       let lastTime = performance.now();
@@ -2006,7 +2400,6 @@
         state.animClock += dt;
 
         if (state.playing) {
-          // Slightly gentler pace during Dec 15–28 so force movements & air shift are super easy to read
           const baseRate = (state.t < 13.5) ? 0.80 : 1.45;
           state.t += dt * baseRate * state.speeds[state.speedIdx];
           if (state.t >= 44) {
@@ -2021,20 +2414,19 @@
       }
 
       // =========================================================================
-      // 10. INTERACTION, ZOOM & PAN CONTROLS
+      // 9. INTERACTION, FIELD NOTES, ZOOM & PAN
       // =========================================================================
       function setPlaying(val) {
         state.playing = val;
         ui.iconPause.classList.toggle('hidden', !val);
         ui.iconPlay.classList.toggle('hidden', val);
       }
+      setPlaying(state.playing);
 
       function updateViewPresetButtons(activeKey) {
-        const activeCls = 'px-2.5 py-1 rounded-md text-xs font-medium transition bg-white/[0.12] text-white shadow-sm';
-        const idleCls = 'px-2.5 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white';
-        ui.btnViewEurope.className = activeKey === 'europe' ? activeCls : idleCls;
-        ui.btnViewFull.className = activeKey === 'full' ? activeCls : idleCls;
-        ui.btnViewZoom.className = activeKey === 'zoom' ? activeCls : idleCls;
+        ui.btnViewEurope.classList.toggle('active', activeKey === 'europe');
+        ui.btnViewFull.classList.toggle('active', activeKey === 'full');
+        ui.btnViewZoom.classList.toggle('active', activeKey === 'zoom');
       }
 
       function setViewMode(mode) {
@@ -2044,6 +2436,7 @@
         state.targetLat = p.lat;
         state.targetZoom = p.zoom;
         updateViewPresetButtons(mode);
+        closeFieldNote();
       }
 
       function syncPresetHighlightFromZoom() {
@@ -2052,15 +2445,48 @@
         else updateViewPresetButtons('zoom');
       }
 
+      function openFieldNote(target, screenX, screenY) {
+        state.pinnedTarget = target;
+        ui.fnTag.textContent = target.id === 'nuts_stamp' ? 'HISTORICAL DISPATCH · DEC 22' : 'FIELD NOTE';
+        ui.fnTitle.textContent = target.name;
+        ui.fnRole.textContent = target.role;
+        ui.fnDesc.textContent = target.desc;
+        ui.fieldNote.classList.remove('hidden');
+        ui.tooltip.classList.add('hidden');
+
+        const noteW = 265;
+        const noteH = 155;
+        const left = clamp(screenX + 14, 14, state.width - noteW - 14);
+        const top = clamp(screenY - 24, 68, state.height - noteH - 155);
+        ui.fieldNote.style.left = `${left}px`;
+        ui.fieldNote.style.top = `${top}px`;
+      }
+
+      function closeFieldNote() {
+        state.pinnedTarget = null;
+        ui.fieldNote.classList.add('hidden');
+      }
+
+      ui.btnCloseNote.addEventListener('click', closeFieldNote);
+
+      ui.btnFunFact.addEventListener('click', () => {
+        state.funFactOpen = !state.funFactOpen;
+        ui.funFactDrawer.classList.toggle('hidden', !state.funFactOpen);
+        ui.btnFunFact.classList.toggle('open', state.funFactOpen);
+        ui.btnFunFact.setAttribute('aria-expanded', String(state.funFactOpen));
+      });
+
+      ui.btnKey.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.keyOpen = !state.keyOpen;
+        ui.mapKeyPopover.classList.toggle('hidden', !state.keyOpen);
+        ui.btnKey.classList.toggle('active', state.keyOpen);
+        ui.btnKey.setAttribute('aria-expanded', String(state.keyOpen));
+      });
+
       ui.btnPlayPause.addEventListener('click', () => {
         if (state.t >= 43.95) state.t = 0;
         setPlaying(!state.playing);
-      });
-
-      ui.btnReplay.addEventListener('click', () => {
-        state.t = 0;
-        setPlaying(true);
-        updateHUD();
       });
 
       ui.btnSpeed.addEventListener('click', () => {
@@ -2103,38 +2529,6 @@
         syncPresetHighlightFromZoom();
       });
 
-      const pillOn = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.12] bg-white/[0.06] text-zinc-100 text-xs font-medium transition hover:bg-white/[0.11]';
-      const pillOff = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.06] bg-transparent text-zinc-500 text-xs font-medium transition hover:text-zinc-300 opacity-65';
-
-      ui.btnToggleUnits.addEventListener('click', () => {
-        state.showUnits = !state.showUnits;
-        ui.btnToggleUnits.className = state.showUnits ? pillOn : pillOff;
-      });
-
-      ui.btnToggleRoads.addEventListener('click', () => {
-        state.showRoads = !state.showRoads;
-        ui.btnToggleRoads.className = state.showRoads ? pillOn : pillOff;
-      });
-
-      ui.btnToggleRef.addEventListener('click', () => {
-        state.showDec15Ref = !state.showDec15Ref;
-        ui.btnToggleRef.className = state.showDec15Ref
-          ? 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.10] bg-white/[0.04] text-zinc-300 text-xs font-medium transition hover:bg-white/[0.09]'
-          : 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/[0.05] bg-transparent text-zinc-500 text-xs font-medium transition hover:text-zinc-300 opacity-65';
-      });
-
-      function syncSatButton() {
-        ui.btnToggleSat.className = state.showSat ? pillOn : pillOff;
-        if (ui.satAttribution) ui.satAttribution.style.visibility = state.showSat ? 'visible' : 'hidden';
-      }
-      if (ui.btnToggleSat) {
-        ui.btnToggleSat.addEventListener('click', () => {
-          state.showSat = !state.showSat;
-          syncSatButton();
-        });
-        syncSatButton();
-      }
-
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
@@ -2151,6 +2545,37 @@
         state.dragStartLat = state.targetLat;
       });
 
+      function hitTest(mx, my) {
+        if (state.nutsBounds) {
+          const b = state.nutsBounds;
+          if (mx >= b.x - 4 && mx <= b.x + b.w + 4 && my >= b.y - 4 && my <= b.y + b.h + 4) {
+            return {
+              x: b.x + b.w * 0.5,
+              y: b.y + b.h * 0.5,
+              target: {
+                id: 'nuts_stamp',
+                name: '“NUTS!” — Dec 22, 1944',
+                role: 'Brig. Gen. Anthony McAuliffe · 101st Airborne',
+                desc: 'Surrounded and outnumbered, McAuliffe received a German ultimatum demanding surrender within two hours. His one-word reply (“NUTS!”) became the defining line of the battle.'
+              }
+            };
+          }
+        }
+
+        let closest = null;
+        let minDist = 20;
+        for (const c of CITIES) {
+          if (!isCityInteractive(c)) continue;
+          const [cx, cy] = project(c.lon, c.lat);
+          const d = Math.hypot(mx - cx, my - cy);
+          if (d < minDist) {
+            minDist = d;
+            closest = { x: cx, y: cy, target: c };
+          }
+        }
+        return closest;
+      }
+
       window.addEventListener('mousemove', (e) => {
         if (state.dragging) {
           const dx = e.clientX - state.dragStartX;
@@ -2162,16 +2587,44 @@
           ui.tooltip.classList.add('hidden');
           return;
         }
-        handlePointer(e.clientX, e.clientY);
+
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        if (mx < 0 || my < 0 || mx > rect.width || my > rect.height) return;
+
+        const hit = hitTest(mx, my);
+        if (hit && (!state.pinnedTarget || state.pinnedTarget.id !== hit.target.id)) {
+          state.hoveredTarget = hit.target;
+          canvas.style.cursor = 'pointer';
+          ui.ttTitle.textContent = hit.target.name;
+          ui.ttRole.textContent = hit.target.role;
+          ui.tooltip.classList.remove('hidden');
+          const tx = clamp(hit.x + 14, 12, state.width - 220);
+          const ty = clamp(hit.y - 18, 12, state.height - 80);
+          ui.tooltip.style.left = `${tx}px`;
+          ui.tooltip.style.top = `${ty}px`;
+        } else {
+          state.hoveredTarget = hit ? hit.target : null;
+          canvas.style.cursor = hit ? 'pointer' : 'grab';
+          ui.tooltip.classList.add('hidden');
+        }
       });
 
       window.addEventListener('mouseup', () => { state.dragging = false; });
 
       canvas.addEventListener('click', (e) => {
+        if (state.keyOpen) {
+          state.keyOpen = false;
+          ui.mapKeyPopover.classList.add('hidden');
+          ui.btnKey.classList.remove('active');
+        }
         if (state.dragMoved) return;
+
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
+
         if (state.camZoom < 0.45) {
           const [bx1, by1] = project(4.78, 50.62);
           const [bx2, by2] = project(6.52, 49.58);
@@ -2180,11 +2633,17 @@
             return;
           }
         }
-        handlePointer(e.clientX, e.clientY);
+
+        const hit = hitTest(mx, my);
+        if (hit) {
+          openFieldNote(hit.target, hit.x, hit.y);
+        } else {
+          closeFieldNote();
+        }
       });
 
       canvas.addEventListener('mouseleave', () => {
-        state.hoveredCity = null;
+        state.hoveredTarget = null;
         ui.tooltip.classList.add('hidden');
       });
 
@@ -2197,48 +2656,12 @@
         else if (e.code === 'ArrowLeft') ui.btnPrev.click();
         else if (e.key === '+' || e.key === '=') ui.btnZoomIn.click();
         else if (e.key === '-') ui.btnZoomOut.click();
+        else if (e.key === 'Escape') closeFieldNote();
       });
 
-      function handlePointer(clientX, clientY) {
-        const rect = canvas.getBoundingClientRect();
-        const mx = clientX - rect.left;
-        const my = clientY - rect.top;
-        if (mx < 0 || my < 0 || mx > rect.width || my > rect.height) return;
-
-        let closest = null;
-        let minDist = 22;
-        for (const c of CITIES) {
-          if (!isCityVisible(c)) continue;
-          const [cx, cy] = project(c.lon, c.lat);
-          const d = Math.hypot(mx - cx, my - cy);
-          if (d < minDist) {
-            minDist = d;
-            closest = { city: c, x: cx, y: cy };
-          }
-        }
-
-        if (closest) {
-          state.hoveredCity = closest.city;
-          ui.ttTitle.textContent = closest.city.name;
-          ui.ttRole.textContent = closest.city.role;
-          ui.ttDesc.textContent = closest.city.desc;
-          ui.tooltip.classList.remove('hidden');
-
-          const tx = Math.min(state.width - 250, Math.max(12, closest.x + 14));
-          const ty = Math.min(state.height - 150, Math.max(12, closest.y - 20));
-          ui.tooltip.style.left = `${tx}px`;
-          ui.tooltip.style.top = `${ty}px`;
-        } else {
-          state.hoveredCity = null;
-          ui.tooltip.classList.add('hidden');
-        }
-      }
-
       function resize() {
-        const parent = canvas.parentElement;
-        const rect = parent.getBoundingClientRect();
-        state.width = Math.max(240, Math.floor(rect.width));
-        state.height = Math.max(200, Math.floor(rect.height));
+        state.width = Math.max(240, window.innerWidth);
+        state.height = Math.max(200, window.innerHeight);
         canvas.style.width = state.width + 'px';
         canvas.style.height = state.height + 'px';
         state.dpr = Math.min(window.devicePixelRatio || 1, 2);
